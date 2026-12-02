@@ -1,0 +1,41 @@
+# Xưởng Download + bot Telegram (yt-dlp)
+
+Tải video chất lượng cao nhất và audio từ YouTube (kể cả playlist), Facebook, TikTok, Instagram, Vimeo, X... bằng [yt-dlp](https://github.com/yt-dlp/yt-dlp), qua hai cửa:
+
+- **Xưởng Download**: trang web cục bộ `http://localhost:4800` (dán nhiều link, theo dõi tiến độ, tải file về, đưa lên Google Drive).
+- **Bot Telegram**: gửi link, chọn kiểu tải, nhận file. File lớn hơn 49 MB tự lên Google Drive và bot gửi link.
+
+Cả hai chạy chung một tiến trình, tự chạy lúc **bật máy Windows** (tài khoản SYSTEM, không cần đăng nhập).
+
+## Kiểu tải
+Video tốt nhất (gốc, ghép mp4) · 1080p / 720p (H.264) · MP3 320k · Audio gốc (m4a/opus, không nén lại).
+
+## Cài đặt (Windows)
+Cần Python 3, git, ffmpeg, Node.js.
+
+```powershell
+git clone https://github.com/yt-dlp/yt-dlp.git yt-dlp
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e "yt-dlp[default]" python-telegram-bot python-dotenv google-api-python-client google-auth-oauthlib
+.\setup.ps1                 # nhập token bot (@BotFather) và ID Telegram được phép
+.\install_autostart.ps1     # tác vụ chạy lúc bật máy (xin quyền Administrator)
+```
+
+Mở `Mo Xuong Download.cmd` để vào trang web. Khởi động lại dịch vụ: lệnh `/restart` trong bot, hoặc `restart_service.ps1`.
+
+## Cấu hình `.env`
+| Biến | Ý nghĩa |
+|---|---|
+| `TELEGRAM_BOT_TOKEN` | token từ @BotFather |
+| `ALLOWED_USER_IDS` | ID Telegram được dùng bot (cách nhau dấu phẩy); người khác bị từ chối |
+| `DOWNLOAD_DIR` | thư mục lưu file (mặc định `D:\yt-dlp-downloads`) |
+| `FFMPEG_DIR` | thư mục chứa ffmpeg (tác vụ SYSTEM không tự tìm trong profile người dùng) |
+| `COOKIES_FILE` | file cookies.txt cho link cần đăng nhập (Instagram, Facebook riêng tư, Vimeo...) |
+| `MAX_PLAYLIST` | số video tối đa mỗi playlist (mặc định 300) |
+| `TELEGRAM_API_BASE` | Bot API server cục bộ nếu muốn gửi file tới 2 GB |
+
+## Google Drive
+Tạo OAuth client loại **Desktop app** (bật Drive API), rồi vào mục Google Drive trên trang web, chọn file JSON và đăng nhập Google. Bot chỉ truy cập file do chính nó tạo (scope `drive.file`), thư mục `yt-dlp-bot`, tự xóa file cũ hơn 7 ngày.
+
+## Bảo mật
+Trang web chỉ nghe ở `127.0.0.1`, kiểm tra header `Host` và `X-Requested-With`. `.env`, `credentials.json`, `drive_token.json` không được đưa lên git.

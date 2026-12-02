@@ -1,0 +1,9 @@
+.env
+logs/
+.venv/
+credentials.json
+drive_token.json
+yt-dlp/
+data/
+__pycache__/
+*.pyc

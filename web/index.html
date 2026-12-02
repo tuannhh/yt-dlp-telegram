@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xưởng Download</title>
+<style>
+  :root{--bg:#f4f6fa;--card:#fff;--ink:#1c2433;--mute:#667085;--line:#e3e8f0;--pri:#0f6fde;--pri-d:#0a58b5;--ok:#12a150;--err:#d92d20;--warn:#b54708}
+  @media (prefers-color-scheme:dark){:root{--bg:#10151f;--card:#18202e;--ink:#e8edf5;--mute:#93a0b5;--line:#293246;--pri:#4b9bff;--pri-d:#7ab4ff;--ok:#3ccf7d;--err:#ff6b5e;--warn:#f0a050}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+  header{padding:18px 24px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);background:var(--card)}
+  header h1{font-size:20px;margin:0}
+  header small{color:var(--mute)}
+  main{max-width:1120px;margin:0 auto;padding:20px 16px 60px;display:grid;grid-template-columns:1fr 300px;gap:18px}
+  @media (max-width:860px){main{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card h2{font-size:15px;margin:0 0 10px}
+  textarea{width:100%;min-height:92px;resize:vertical;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+  .modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}
+  .modes label{border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;display:block}
+  .modes input{display:none}
+  .modes label b{display:block;font-size:14px}
+  .modes label span{color:var(--mute);font-size:12px}
+  .modes input:checked+div{color:var(--pri)}
+  .modes label:has(input:checked){border-color:var(--pri);box-shadow:0 0 0 2px color-mix(in srgb,var(--pri) 25%,transparent)}
+  button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer;text-decoration:none;display:inline-block}
+  button:hover,.btn:hover{border-color:var(--pri)}
+  .pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600;padding:9px 18px}
+  .pri:hover{background:var(--pri-d)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .mute{color:var(--mute);font-size:13px}
+  .job{border-top:1px solid var(--line);padding:12px 0}
+  .job:first-child{border-top:0}
+  .title{font-weight:600;word-break:break-word}
+  .bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:7px 0 5px}
+  .bar i{display:block;height:100%;background:var(--pri);transition:width .4s}
+  .tag{font-size:12px;border-radius:99px;padding:1px 9px;border:1px solid var(--line);color:var(--mute)}
+  .tag.done{color:var(--ok);border-color:var(--ok)}.tag.error{color:var(--err);border-color:var(--err)}
+  .err{color:var(--err);font-size:13px;word-break:break-word}
+  .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .acts .btn,.acts button{padding:4px 10px;font-size:13px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mute);margin-right:6px}
+  .dot.on{background:var(--ok)}.dot.off{background:var(--warn)}
+  ol{padding-left:18px;margin:6px 0;font-size:13px}
+  .side .card{margin-bottom:14px}
+  code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:12px;word-break:break-all}
+  #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;display:none;max-width:90vw}
+  details summary{cursor:pointer;color:var(--pri)}
+</style>
+</head>
+<body>
+<header>
+  <div style="font-size:26px">📥</div>
+  <div><h1>Xưởng Download</h1><small>yt-dlp · video chất lượng cao nhất · audio · Google Drive</small></div>
+</header>
+<main>
+  <section>
+    <div class="card">
+      <h2>Dán link (mỗi dòng một link)</h2>
+      <textarea id="urls" placeholder="https://www.youtube.com/watch?v=..."></textarea>
+      <div class="modes" id="modes">
+        <label><input type="radio" name="mode" value="best" checked><div><b>🎬 Video tốt nhất</b><span>Độ phân giải cao nhất, gốc</span></div></label>
+        <label><input type="radio" name="mode" value="1080"><div><b>🎬 1080p</b><span>H.264, dễ phát mọi nơi</span></div></label>
+        <label><input type="radio" name="mode" value="720"><div><b>🎬 720p</b><span>H.264, nhẹ hơn</span></div></label>
+        <label><input type="radio" name="mode" value="mp3"><div><b>🎵 MP3 320k</b><span>Chỉ lấy âm thanh</span></div></label>
+        <label><input type="radio" name="mode" value="audio"><div><b>🎵 Audio gốc</b><span>m4a/opus, không nén lại</span></div></label>
+      </div>
+      <div class="row">
+        <button class="pri" id="go">Tải xuống</button>
+        <label class="row mute" id="driveOpt" style="gap:6px"><input type="checkbox" id="toDrive"> Tự đưa lên Google Drive và lấy link</label>
+        <label class="row mute" style="gap:6px" title="Link dạng watch?v=...&list=... mặc định chỉ tải 1 video"><input type="checkbox" id="wholeList"> Link video có kèm playlist → tải cả playlist</label>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="row" style="justify-content:space-between"><h2>Danh sách tải <span class="mute" id="count"></span></h2><button onclick="clearDone()" style="padding:3px 10px;font-size:13px">Xóa các mục đã xong</button></div>
+      <div id="jobs"><div class="mute">Chưa có gì. Dán link ở trên rồi bấm Tải xuống.</div></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="card">
+      <h2>Google Drive</h2>
+      <div id="drive"></div>
+    </div>
+    <div class="card">
+      <h2>Telegram</h2>
+      <div id="tg" class="mute"></div>
+    </div>
+    <div class="card mute">
+      File lưu tại:<br><code id="dir"></code>
+    </div>
+  </aside>
+</main>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const H={'X-Requested-With':'xuong','Content-Type':'application/json'};
+const MODE={best:'Video tốt nhất',1080:'1080p',720:'720p',mp3:'MP3',audio:'Audio gốc'};
+const ST={queued:'Đang chờ',expanding:'Đọc playlist',downloading:'Đang tải',processing:'Đang xử lý',uploading:'Đang lên Drive',done:'Xong',error:'Lỗi'};
+let S=null;
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
+async function api(p,b){const r=await fetch(p,{method:'POST',headers:H,body:JSON.stringify(b||{})});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+const mb=n=>n>1073741824?(n/1073741824).toFixed(2)+' GB':(n/1048576).toFixed(1)+' MB';
+
+function renderJobs(){
+  const box=$('#jobs');
+  if(!S.jobs.length){box.innerHTML='<div class="mute">Chưa có gì. Dán link ở trên rồi bấm Tải xuống.</div>';$('#count').textContent='';return}
+  $('#count').textContent='('+S.jobs.length+')';
+  box.innerHTML=S.jobs.map(j=>{
+    const busy=['queued','expanding','downloading','processing','uploading'].includes(j.status);
+    const acts=[];
+    if(j.status==='done'&&j.file){
+      acts.push(`<a class="btn" href="/files/${j.id}/${encodeURIComponent(j.file)}">⬇ Tải về trình duyệt</a>`);
+      acts.push(`<button onclick="copy(${esc(JSON.stringify(S.dir+'\\'+j.id+'\\'+j.file))})">Sao chép đường dẫn</button>`);
+      if(j.drive_link)acts.push(`<a class="btn" href="${esc(j.drive_link)}" target="_blank">Mở link Drive</a><button onclick="copy('${esc(j.drive_link)}')">Sao chép link Drive</button>`);
+      else if(S.drive.connected)acts.push(`<button onclick="act('${j.id}','drive')">☁ Đưa lên Drive</button>`);
+    }
+    if(!busy)acts.push(`<button onclick="act('${j.id}','delete')">🗑 Xóa</button>`);
+    return `<div class="job"><div class="title">${esc(j.title||j.url)}</div>
+      <div class="row mute"><span class="tag ${j.status}">${ST[j.status]}</span>${j.playlist?`<span class="tag" title="${esc(j.playlist)}">📃 ${esc(j.playlist.slice(0,28))} #${j.index}</span>`:''}<span>${MODE[j.mode]}</span>${j.size?`<span>${mb(j.size)}</span>`:''}
+      ${busy&&j.status!=='queued'?`<span>${j.percent||0}% ${esc(j.speed)} ${j.eta?'· còn '+esc(j.eta):''}</span>`:''}
+      ${j.drive_link&&j.drive_public===false?'<span>Link chỉ tài khoản của bạn mở được</span>':''}</div>
+      ${busy?`<div class="bar"><i style="width:${j.percent||0}%"></i></div>`:''}
+      ${j.error?`<div class="err">${esc(j.error)}</div>`:''}
+      <div class="acts">${acts.join('')}</div></div>`}).join('');
+}
+function renderSide(){
+  const d=S.drive;
+  $('#driveOpt').style.display=d.connected?'flex':'none';
+  if(d.connected){
+    $('#drive').innerHTML='<div><span class="dot on"></span>Đã kết nối</div><div class="mute" style="margin:6px 0">File lớn hơn 49 MB gửi qua Telegram sẽ tự lên Drive (thư mục <code>yt-dlp-bot</code>, tự xóa sau 7 ngày).</div><button onclick="disc()">Ngắt kết nối</button>';
+  }else if(d.has_creds){
+    $('#drive').innerHTML='<div><span class="dot off"></span>Chưa đăng nhập</div><p class="mute">Đã có OAuth client. Bấm để đăng nhập tài khoản Google.</p><a class="btn pri" href="/drive/login">Đăng nhập Google</a>';
+  }else{
+    $('#drive').innerHTML=`<div><span class="dot off"></span>Chưa thiết lập</div>
+    <ol><li>Vào <a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a>, tạo project.</li>
+    <li>Bật <b>Google Drive API</b>.</li>
+    <li>OAuth consent screen: chọn <b>Internal</b> (tài khoản Workspace) hoặc External rồi <b>Publish app</b>.</li>
+    <li>Credentials → Create → <b>OAuth client ID</b> → loại <b>Desktop app</b> → tải JSON.</li></ol>
+    <input type="file" id="cf" accept=".json" style="font-size:12px;width:100%">
+    <details style="margin-top:6px"><summary>hoặc dán nội dung JSON</summary><textarea id="ct" style="min-height:70px"></textarea><button onclick="saveCreds($('#ct').value)" style="margin-top:6px">Lưu</button></details>`;
+    $('#cf').onchange=async e=>{const f=e.target.files[0];if(f)saveCreds(await f.text())};
+  }
+  $('#tg').innerHTML=S.telegram.token
+    ?`<span class="dot ${S.telegram.allowed?'on':'off'}"></span>Bot đang chạy · ${S.telegram.allowed} người được phép`
+    :'<span class="dot off"></span>Chưa có token. Chạy <code>setup.ps1</code>';
+  $('#dir').textContent=S.dir;
+}
+async function saveCreds(t){try{await api('/api/drive/creds',{text:t});toast('Đã lưu. Bấm Đăng nhập Google.');load()}catch(e){toast('Lỗi: '+e.message)}}
+async function clearDone(){const ids=S.jobs.filter(j=>j.status==='done'||j.status==='error').map(j=>j.id);if(!ids.length)return;if(!confirm('Xóa '+ids.length+' mục đã xong (cả file trên máy)?'))return;for(const id of ids){try{await api(`/api/job/${id}/delete`)}catch(e){}}load()}
+async function disc(){if(confirm('Ngắt kết nối Google Drive?')){await api('/api/drive/disconnect');load()}}
+async function act(id,a){try{await api(`/api/job/${id}/${a}`);load()}catch(e){toast(e.message)}}
+function copy(t){navigator.clipboard.writeText(t).then(()=>toast('Đã sao chép'))}
+async function load(){try{S=await (await fetch('/api/state')).json();renderJobs();renderSide()}catch(e){}}
+$('#go').onclick=async()=>{
+  try{
+    const r=await api('/api/download',{urls:$('#urls').value,mode:document.querySelector('input[name=mode]:checked').value,drive:$('#toDrive').checked,playlist:$('#wholeList').checked});
+    $('#urls').value='';toast('Đã thêm '+r.ids.length+' link');load();
+  }catch(e){toast(e.message)}
+};
+const q=new URLSearchParams(location.search).get('drive');
+if(q){toast({ok:'Đã kết nối Google Drive',denied:'Bạn đã từ chối cấp quyền',nocreds:'Chưa có credentials'}[q]||q);history.replaceState(null,'','/')}
+load();setInterval(load,1200);
+</script>
+</body>
+</html>
