@@ -15,18 +15,45 @@ from urllib.parse import parse_qs, quote, unquote, urlparse
 
 import bot
 import drive_upload
+from paths import DATA, RES, read_env, set_env
 
 log = logging.getLogger("web")
-BASE = Path(__file__).resolve().parent
 PORT = int(os.getenv("WEB_PORT", "4800"))
 OUT = bot.DOWNLOAD_DIR / "Xuong download"
-HISTORY = BASE / "data" / "history.json"
+HISTORY = DATA / "data" / "history.json"
 HOSTS = {f"localhost:{PORT}", f"127.0.0.1:{PORT}", f"[::1]:{PORT}"}
 
 JOBS: dict[str, dict] = {}
 LOCK = threading.Lock()
 POOL = ThreadPoolExecutor(max_workers=2)
 MODES = {"best", "1080", "720", "mp3", "audio"}
+
+
+def ytdlp_version():
+    try:
+        import yt_dlp.version
+        return yt_dlp.version.__version__
+    except Exception:
+        return ""
+
+
+def tg_getme(token: str) -> str:
+    """Kiem tra token bang getMe, tra ve username bot."""
+    import urllib.error
+    import urllib.request
+    if not re.fullmatch(r"\d{6,}:[\w-]{30,}", token):
+        raise ValueError("Token khong dung dinh dang (dang 123456789:AA...)")
+    try:
+        with urllib.request.urlopen(f"https://api.telegram.org/bot{token}/getMe", timeout=20) as r:
+            return json.load(r)["result"]["username"]
+    except urllib.error.HTTPError as e:
+        raise ValueError("Telegram tu choi token nay (sai hoac da bi thu hoi)") from e
+    except OSError as e:
+        raise ValueError("Khong ket noi duoc Telegram, kiem tra mang") from e
+
+
+def restart_soon():
+    threading.Timer(1.0, lambda: os._exit(3)).start()  # launcher tu chay lai
 
 
 def save_history():
@@ -142,7 +169,11 @@ def state():
     return {
         "jobs": [public_job(j) for j in jobs],
         "drive": {"has_creds": drive_upload.has_creds(), "connected": drive_upload.is_configured()},
-        "telegram": {"token": bool(bot.TOKEN), "allowed": len(bot.ALLOWED)},
+        "telegram": {"token": bool(bot.TOKEN), "username": read_env().get("BOT_USERNAME", ""),
+                     "allowed": sorted(bot.ALLOWED),
+                     "denied": [d for d in bot.DENIED.values() if d["id"] not in bot.ALLOWED]},
+        "settings": {"download_dir": str(bot.DOWNLOAD_DIR), "cookies_file": bot.COOKIES,
+                     "ytdlp": ytdlp_version()},
         "dir": str(OUT),
     }
 
@@ -188,7 +219,7 @@ class H(BaseHTTPRequestHandler):
         p = u.path
         try:
             if p in ("/", "/index.html"):
-                return self._send(200, (BASE / "web" / "index.html").read_bytes(), "text/html; charset=utf-8")
+                return self._send(200, (RES / "web" / "index.html").read_bytes(), "text/html; charset=utf-8")
             if p == "/api/state":
                 return self._send(200, state())
             if p.startswith("/files/"):
@@ -294,6 +325,42 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/drive/creds":
                 drive_upload.save_creds(self._json().get("text", ""))
                 return self._send(200, {"ok": True})
+            if p == "/api/telegram/token":
+                token = (self._json().get("token") or "").strip()
+                if not token:  # go bo token
+                    set_env({"TELEGRAM_BOT_TOKEN": None, "BOT_USERNAME": None})
+                    self._send(200, {"ok": True})
+                    return restart_soon()
+                name = tg_getme(token)
+                set_env({"TELEGRAM_BOT_TOKEN": token, "BOT_USERNAME": name})
+                self._send(200, {"ok": True, "username": name})
+                return restart_soon()
+            if p in ("/api/telegram/allow", "/api/telegram/revoke"):
+                uid = int(self._json().get("id"))
+                if p.endswith("allow"):
+                    bot.ALLOWED.add(uid)
+                    bot.DENIED.pop(uid, None)
+                else:
+                    bot.ALLOWED.discard(uid)
+                set_env({"ALLOWED_USER_IDS": ",".join(map(str, sorted(bot.ALLOWED)))})
+                return self._send(200, {"ok": True})
+            if p == "/api/settings":
+                d = self._json()
+                upd = {}
+                if "download_dir" in d and d["download_dir"].strip():
+                    dd = Path(d["download_dir"].strip())
+                    dd.mkdir(parents=True, exist_ok=True)
+                    (dd / ".w").write_text("x")
+                    (dd / ".w").unlink()
+                    upd["DOWNLOAD_DIR"] = str(dd)
+                if "cookies_file" in d:
+                    cf = d["cookies_file"].strip()
+                    if cf and not Path(cf).is_file():
+                        raise ValueError("Khong tim thay file cookies: " + cf)
+                    upd["COOKIES_FILE"] = cf
+                set_env(upd)
+                self._send(200, {"ok": True})
+                return restart_soon()
             if p == "/api/restart":
                 self._send(200, {"ok": True})
                 threading.Timer(1.0, lambda: os._exit(3)).start()  # run_bot.ps1 tu chay lai

@@ -18,9 +18,10 @@ from googleapiclient.http import MediaFileUpload
 os.environ.setdefault("OAUTHLIB_INSECURE_TRANSPORT", "1")  # callback http://localhost
 os.environ.setdefault("OAUTHLIB_RELAX_TOKEN_SCOPE", "1")
 
-BASE = Path(__file__).resolve().parent
-CREDS_FILE = BASE / "credentials.json"
-TOKEN_FILE = BASE / "drive_token.json"
+from paths import DATA
+
+CREDS_FILE = DATA / "credentials.json"
+TOKEN_FILE = DATA / "drive_token.json"
 SCOPES = ["https://www.googleapis.com/auth/drive.file"]
 FOLDER_NAME = "yt-dlp-bot"
 log = logging.getLogger("drive")

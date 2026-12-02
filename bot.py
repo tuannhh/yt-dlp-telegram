@@ -21,13 +21,14 @@ from telegram.ext import (Application, CallbackQueryHandler, CommandHandler,
 import yt_dlp
 
 import drive_upload
+from paths import APP as BASE, DATA, ENV_FILE
 
-BASE = Path(__file__).resolve().parent
-load_dotenv(BASE / ".env")
+load_dotenv(ENV_FILE)
 
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 ALLOWED = {int(x) for x in re.findall(r"\d+", os.getenv("ALLOWED_USER_IDS", ""))}
-DOWNLOAD_DIR = Path(os.getenv("DOWNLOAD_DIR", r"D:\yt-dlp-downloads"))
+DENIED: dict[int, dict] = {}        # nguoi la vua nhan bot (de web cho phep bang 1 cu click)
+DOWNLOAD_DIR = Path(os.getenv("DOWNLOAD_DIR") or (r"D:\yt-dlp-downloads" if Path("D:/").exists() else DATA / "downloads"))
 API_BASE = os.getenv("TELEGRAM_API_BASE", "").strip()  # vd http://localhost:8081 (Bot API server local)
 MAX_MB = int(os.getenv("MAX_UPLOAD_MB", "1990" if API_BASE else "49"))
 COOKIES = os.getenv("COOKIES_FILE", "").strip()
@@ -187,10 +188,13 @@ def allowed(update: Update) -> bool:
 async def deny(update: Update):
     u = update.effective_user
     log.warning("Tu choi user id=%s username=%s ten=%s", u.id, u.username, u.full_name)
+    DENIED[u.id] = {"id": u.id, "name": u.full_name, "username": u.username or "", "time": time.time()}
+    while len(DENIED) > 10:
+        DENIED.pop(next(iter(DENIED)))
     if not ALLOWED:
         await update.effective_message.reply_text(
             f"Bot chua duoc cau hinh nguoi dung. ID Telegram cua ban la: {u.id}\n"
-            "Chay lai setup.ps1 tren may tinh va nhap ID nay.")
+            "Mo Xuong Download tren may tinh (http://localhost:4800), muc Telegram, bam \"Cho phep\" ben canh ID cua ban.")
     else:
         log.warning("Tu choi user %s", u.id)
         await update.effective_message.reply_text("Ban khong co quyen dung bot nay.")
@@ -411,7 +415,7 @@ def cleanup_old():
 
 def main():
     if not TOKEN:
-        sys.exit("Thieu TELEGRAM_BOT_TOKEN trong .env - hay chay setup.ps1")
+        sys.exit("Chua co token Telegram - mo http://localhost:4800 va nhap o muc Telegram")
     DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
     cleanup_old()
     if drive_upload.is_configured():

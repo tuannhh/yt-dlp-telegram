@@ -85,10 +85,11 @@
     </div>
     <div class="card">
       <h2>Telegram</h2>
-      <div id="tg" class="mute"></div>
+      <div id="tg"></div>
     </div>
-    <div class="card mute">
-      File lưu tại:<br><code id="dir"></code>
+    <div class="card">
+      <h2>Cài đặt</h2>
+      <div id="settings"></div>
     </div>
   </aside>
 </main>
@@ -143,13 +144,37 @@ function renderSide(){
     <details style="margin-top:6px"><summary>hoặc dán nội dung JSON</summary><textarea id="ct" style="min-height:70px"></textarea><button onclick="saveCreds($('#ct').value)" style="margin-top:6px">Lưu</button></details>`;
     $('#cf').onchange=async e=>{const f=e.target.files[0];if(f)saveCreds(await f.text())};
   }
-  $('#tg').innerHTML=S.telegram.token
-    ?`<span class="dot ${S.telegram.allowed?'on':'off'}"></span>Bot đang chạy · ${S.telegram.allowed} người được phép`
-    :'<span class="dot off"></span>Chưa có token. Chạy <code>setup.ps1</code>';
-  $('#dir').textContent=S.dir;
+  const T=S.telegram;
+  const ids=T.allowed.map(i=>`<div class="row" style="justify-content:space-between"><code>${i}</code><button onclick="tgRevoke(${i})" style="padding:2px 8px;font-size:12px">Gỡ</button></div>`).join('');
+  const den=T.denied.map(d=>`<div class="row" style="justify-content:space-between;margin-top:4px"><span class="mute">${esc(d.name)} ${d.username?'(@'+esc(d.username)+')':''} <code>${d.id}</code></span><button class="pri" onclick="tgAllow(${d.id})" style="padding:3px 10px;font-size:12px">Cho phép</button></div>`).join('');
+  if(!document.activeElement||document.activeElement.id!=='tgtoken'){
+    $('#tg').innerHTML=T.token
+      ?`<div><span class="dot on"></span>Bot ${T.username?'<b>@'+esc(T.username)+'</b> ':''}đang chạy</div>
+        <div class="mute" style="margin:8px 0 4px">Người được phép dùng bot:</div>${ids||'<div class="mute">Chưa có ai.</div>'}
+        ${den?'<div class="mute" style="margin:10px 0 2px">Vừa nhắn bot (chưa được phép):</div>'+den:'<div class="mute" style="margin-top:8px">Mở Telegram, nhắn <code>/start</code> cho bot, người nhắn sẽ hiện ở đây để bạn bấm Cho phép.</div>'}
+        <details style="margin-top:10px"><summary>Đổi / gỡ token</summary><input id="tgtoken" type="password" placeholder="Token mới" style="width:100%;margin:6px 0;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"><button onclick="tgToken()">Lưu</button> <button onclick="tgToken(true)">Gỡ token</button></details>`
+      :`<div><span class="dot off"></span>Chưa thiết lập</div>
+        <ol><li>Mở Telegram, nhắn <b>@BotFather</b>, gõ <code>/newbot</code> và làm theo.</li><li>Dán token BotFather gửi vào ô dưới.</li></ol>
+        <input id="tgtoken" type="password" placeholder="123456789:AA..." style="width:100%;margin:4px 0 8px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">
+        <button class="pri" onclick="tgToken()">Kết nối bot</button>`;
+  }
+  const st=S.settings;
+  if(!document.activeElement||!['setdir','setcookie'].includes(document.activeElement.id)){
+    $('#settings').innerHTML=`<label class="mute">Thư mục lưu file</label>
+      <input id="setdir" value="${esc(st.download_dir)}" style="width:100%;margin:3px 0 8px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">
+      <label class="mute">File cookies.txt (tùy chọn, cho link cần đăng nhập)</label>
+      <input id="setcookie" value="${esc(st.cookies_file)}" placeholder="C:\...\cookies.txt" style="width:100%;margin:3px 0 8px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">
+      <button onclick="saveSettings()">Lưu và khởi động lại</button>
+      <div class="mute" style="margin-top:8px">yt-dlp ${esc(st.ytdlp)}</div>`;
+  }
 }
 async function saveCreds(t){try{await api('/api/drive/creds',{text:t});toast('Đã lưu. Bấm Đăng nhập Google.');load()}catch(e){toast('Lỗi: '+e.message)}}
 async function clearDone(){const ids=S.jobs.filter(j=>j.status==='done'||j.status==='error').map(j=>j.id);if(!ids.length)return;if(!confirm('Xóa '+ids.length+' mục đã xong (cả file trên máy)?'))return;for(const id of ids){try{await api(`/api/job/${id}/delete`)}catch(e){}}load()}
+async function tgToken(remove){const v=remove?'':($('#tgtoken').value||'').trim();if(!remove&&!v)return toast('Chưa nhập token');
+  try{const r=await api('/api/telegram/token',{token:v});toast(remove?'Đã gỡ token, đang khởi động lại...':'Đã kết nối @'+r.username+', đang khởi động lại...');setTimeout(load,8000)}catch(e){toast(e.message)}}
+async function tgAllow(id){try{await api('/api/telegram/allow',{id});load()}catch(e){toast(e.message)}}
+async function tgRevoke(id){if(confirm('Gỡ quyền của ID '+id+'?')){await api('/api/telegram/revoke',{id});load()}}
+async function saveSettings(){try{await api('/api/settings',{download_dir:$('#setdir').value,cookies_file:$('#setcookie').value});toast('Đã lưu, đang khởi động lại...');setTimeout(load,8000)}catch(e){toast(e.message)}}
 async function disc(){if(confirm('Ngắt kết nối Google Drive?')){await api('/api/drive/disconnect');load()}}
 async function act(id,a){try{await api(`/api/job/${id}/${a}`);load()}catch(e){toast(e.message)}}
 function copy(t){navigator.clipboard.writeText(t).then(()=>toast('Đã sao chép'))}

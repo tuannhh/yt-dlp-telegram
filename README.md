@@ -17,11 +17,15 @@ Cần Python 3, git, ffmpeg, Node.js.
 git clone https://github.com/yt-dlp/yt-dlp.git yt-dlp
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e "yt-dlp[default]" python-telegram-bot python-dotenv google-api-python-client google-auth-oauthlib
-.\setup.ps1                 # nhập token bot (@BotFather) và ID Telegram được phép
 .\install_autostart.ps1     # tác vụ chạy lúc bật máy (xin quyền Administrator)
 ```
 
-Mở `Mo Xuong Download.cmd` để vào trang web. Khởi động lại dịch vụ: lệnh `/restart` trong bot, hoặc `restart_service.ps1`.
+Mở `Mo Xuong Download.cmd` (hoặc vào http://localhost:4800) rồi nhập cấu hình ngay trên trang:
+- **Telegram**: dán token từ @BotFather, bấm Kết nối bot. Nhắn `/start` cho bot, người nhắn hiện trong trang để bấm **Cho phép**.
+- **Google Drive**: làm theo hướng dẫn trong khung Google Drive (chọn file OAuth client JSON, đăng nhập Google).
+- **Cài đặt**: thư mục lưu file, file cookies.txt.
+
+(`setup.ps1` vẫn dùng được nếu muốn nhập token bằng dòng lệnh.) Khởi động lại dịch vụ: lệnh `/restart` trong bot, hoặc `restart_service.ps1`.
 
 ## Cấu hình `.env`
 | Biến | Ý nghĩa |
