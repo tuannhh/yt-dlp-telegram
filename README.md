@@ -16,7 +16,7 @@ Cần Python 3, git, ffmpeg, Node.js.
 ```powershell
 git clone https://github.com/yt-dlp/yt-dlp.git yt-dlp
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e "yt-dlp[default]" python-telegram-bot python-dotenv google-api-python-client google-auth-oauthlib
+.\.venv\Scripts\python.exe -m pip install -e "yt-dlp[default]" python-telegram-bot python-dotenv google-api-python-client google-auth-oauthlib curl_cffi
 .\install_autostart.ps1     # tác vụ chạy lúc bật máy (xin quyền Administrator)
 ```
 

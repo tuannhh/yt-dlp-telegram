@@ -84,7 +84,20 @@ def mode_opts(mode: str) -> dict:
     raise ValueError(mode)
 
 
+VIMEO_RE = re.compile(r"^https?://(?:www\.)?vimeo\.com/(\d+)(?:/([0-9a-f]{10}))?/?(?:[?#].*)?$")
+
+
+def normalize_url(url: str) -> str:
+    """Vimeo: trang vimeo.com/<id> doi dang nhap, con trang player nhung thi tai duoc video cong khai."""
+    m = VIMEO_RE.match(url)
+    if m:
+        h = f"?h={m.group(2)}" if m.group(2) else ""
+        return f"https://player.vimeo.com/video/{m.group(1)}{h}"
+    return url
+
+
 def fetch_info(url: str) -> dict:
+    url = normalize_url(url)
     # extract_flat: neu la playlist thi chi lay danh sach (nhanh), khong lay chi tiet tung video
     with yt_dlp.YoutubeDL({**base_opts(DOWNLOAD_DIR), "skip_download": True,
                            "extract_flat": "in_playlist"}) as y:
@@ -130,6 +143,7 @@ def playlist_items(info: dict) -> list[tuple[str, str]]:
 
 
 def do_download(url: str, mode: str, outdir: Path, hooks=None, pp_hooks=None, prefix: str = "") -> Path:
+    url = normalize_url(url)
     outdir.mkdir(parents=True, exist_ok=True)
     opts = {**base_opts(outdir), **mode_opts(mode)}
     if prefix:

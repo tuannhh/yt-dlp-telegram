@@ -277,7 +277,8 @@ class H(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        if "Cache-Control" not in (extra or {}):
+            self.send_header("Cache-Control", "no-store")
         for k, v in (extra or {}).items():
             self.send_header(k, v)
         self.end_headers()
@@ -301,6 +302,8 @@ class H(BaseHTTPRequestHandler):
         try:
             if p in ("/", "/index.html"):
                 return self._send(200, (RES / "web" / "index.html").read_bytes(), "text/html; charset=utf-8")
+            if p.startswith("/mds/"):
+                return self._static(p[5:])
             if p == "/api/state":
                 return self._send(200, state())
             if p.startswith("/files/"):
@@ -319,6 +322,15 @@ class H(BaseHTTPRequestHandler):
             log.exception("GET %s", p)
             return self._send(500, {"error": str(e)[-300:]})
         self._send(404, "Not found", "text/plain")
+
+    def _static(self, rel):
+        """Tai nguyen MISA Design System (token, font Inter, icon) trong web/mds."""
+        base = (RES / "web" / "mds").resolve()
+        f = (base / unquote(rel)).resolve()
+        ctype = {".css": "text/css; charset=utf-8", ".woff2": "font/woff2", ".svg": "image/svg+xml"}.get(f.suffix.lower())
+        if not ctype or base not in f.parents or not f.is_file():
+            return self._send(404, "Not found", "text/plain")
+        self._send(200, f.read_bytes(), ctype, {"Cache-Control": "public, max-age=3600"})
 
     def _file(self, p):
         parts = unquote(p).split("/")  # '', 'files', id, name

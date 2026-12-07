@@ -3,193 +3,469 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Xưởng Download</title>
+<title>Tải xuống - Xưởng Download</title>
+<link rel="stylesheet" href="/mds/fonts/inter.css">
+<link rel="stylesheet" href="/mds/tokens.css">
 <style>
-  :root{--bg:#f4f6fa;--card:#fff;--ink:#1c2433;--mute:#667085;--line:#e3e8f0;--pri:#0f6fde;--pri-d:#0a58b5;--ok:#12a150;--err:#d92d20;--warn:#b54708}
-  @media (prefers-color-scheme:dark){:root{--bg:#10151f;--card:#18202e;--ink:#e8edf5;--mute:#93a0b5;--line:#293246;--pri:#4b9bff;--pri-d:#7ab4ff;--ok:#3ccf7d;--err:#ff6b5e;--warn:#f0a050}}
+  /* Giao diện theo MISA Design System (MDS 2.0): token trong /mds/tokens.css, icon Tabler stroke 1.5 qua mask. */
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
-  header{padding:18px 24px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);background:var(--card)}
-  header h1{font-size:20px;margin:0}
-  header small{color:var(--mute)}
-  main{max-width:1120px;margin:0 auto;padding:20px 16px 60px;display:grid;grid-template-columns:1fr 300px;gap:18px}
-  @media (max-width:860px){main{grid-template-columns:1fr}}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
-  .card h2{font-size:15px;margin:0 0 10px}
-  textarea{width:100%;min-height:92px;resize:vertical;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
-  .modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}
-  .modes label{border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;display:block}
-  .modes input{display:none}
-  .modes label b{display:block;font-size:14px}
-  .modes label span{color:var(--mute);font-size:12px}
-  .modes input:checked+div{color:var(--pri)}
-  .modes label:has(input:checked){border-color:var(--pri);box-shadow:0 0 0 2px color-mix(in srgb,var(--pri) 25%,transparent)}
-  button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer;text-decoration:none;display:inline-block}
-  button:hover,.btn:hover{border-color:var(--pri)}
-  .pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600;padding:9px 18px}
-  .pri:hover{background:var(--pri-d)}
-  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  .mute{color:var(--mute);font-size:13px}
-  .job{border-top:1px solid var(--line);padding:12px 0}
-  .job:first-child{border-top:0}
-  .title{font-weight:600;word-break:break-word}
-  .bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:7px 0 5px}
-  .bar i{display:block;height:100%;background:var(--pri);transition:width .4s}
-  .tag{font-size:12px;border-radius:99px;padding:1px 9px;border:1px solid var(--line);color:var(--mute)}
-  .tag.done{color:var(--ok);border-color:var(--ok)}.tag.error{color:var(--err);border-color:var(--err)}
-  .err{color:var(--err);font-size:13px;word-break:break-word}
-  .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-  .acts .btn,.acts button{padding:4px 10px;font-size:13px}
-  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mute);margin-right:6px}
-  .dot.on{background:var(--ok)}.dot.off{background:var(--warn)}
-  ol{padding-left:18px;margin:6px 0;font-size:13px}
-  .side .card{margin-bottom:14px}
-  code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:12px;word-break:break-all}
-  #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;display:none;max-width:90vw}
-  details summary{cursor:pointer;color:var(--pri)}
+  html,body{height:100%;margin:0;overflow:hidden}
+  body{font:400 var(--mds-font-size-body)/var(--mds-line-height-body) var(--mds-font-family);color:var(--mds-text);background:var(--mds-bg-page);font-feature-settings:'tnum','lnum'}
+  button,input,textarea{font:inherit;color:inherit}
+  [hidden]{display:none!important}
+
+  /* ── Icon (mask: đổi màu bằng color, nét 1.5px theo file SVG chuẩn) */
+  .i{display:inline-block;flex:none;width:16px;height:16px;background:currentColor;-webkit-mask:var(--src) center/contain no-repeat;mask:var(--src) center/contain no-repeat}
+  .i.s20{width:20px;height:20px}.i.s12{width:12px;height:12px}.i.s24{width:24px;height:24px}
+
+  /* ── Khung app: đúng 1 viewport, chỉ vùng nội dung cuộn */
+  .app{position:relative;display:flex;flex-direction:column;height:100%;overflow:hidden}
+  .hdr{flex:none;height:var(--mds-layout-header-h);display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--mds-brand-600);color:#fff}
+  .hdr .name{font-size:var(--mds-font-size-h2);line-height:var(--mds-line-height-h2);font-weight:600;white-space:nowrap}
+  .hdr .grow{flex:1}
+  .hdr .cluster{display:flex;align-items:center;gap:8px}
+  .hbtn{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none}
+  .hbtn:hover{background:rgba(255,255,255,.15)}
+  .hbtn:focus-visible,.btn:focus-visible,.ibtn:focus-visible,.nav a:focus-visible,.tab:focus-visible,.collapse:focus-visible{outline:2px solid var(--mds-brand-600);outline-offset:2px}
+  .hdr .hbtn:focus-visible{outline-color:#fff}
+  .dots9{width:20px;height:20px;background:
+    radial-gradient(circle,currentColor 1.6px,transparent 1.9px) 0 0/6.67px 6.67px;}
+  .logo{width:32px;height:32px;border-radius:8px;background:#fff;color:var(--mds-brand-600);display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .avatar{width:32px;height:32px;border-radius:50%;background:#fff;color:var(--mds-brand-600);display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .body{flex:1;min-height:0;display:flex}
+
+  /* ── Sidebar trắng: 200px / 64px, item bo góc trong gutter */
+  .side{position:relative;flex:none;width:var(--mds-layout-sidebar-w);background:var(--mds-bg);border-right:1px solid var(--mds-border-light);display:flex;flex-direction:column;padding:12px 8px 0;transition:width .2s}
+  .side.sm{width:var(--mds-layout-sidebar-sm-w)}
+  .nav{display:flex;flex-direction:column;gap:4px}
+  .nav a{height:calc(var(--mds-btn-height) + 4px);display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:8px;color:var(--mds-text);text-decoration:none;font-weight:500;white-space:nowrap;overflow:hidden}
+  .nav a .i{color:var(--mds-icon-neutral)}
+  .nav a:hover{background:var(--mds-bg-disabled)}
+  .nav a.on{background:var(--mds-brand-50);color:var(--mds-brand-600);font-weight:600}
+  .nav a.on .i{color:var(--mds-brand-600)}
+  .side.sm .nav a{padding:0;justify-content:center}.side.sm .nav a span:last-child{display:none}
+  .collapse{margin:auto -8px 0 auto;width:40px;height:40px;border:0;border-top:1px solid var(--mds-border-light);border-left:1px solid var(--mds-border-light);border-radius:8px 0 0 0;background:var(--mds-bg-disabled);color:var(--mds-icon-neutral);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .collapse:hover{background:var(--mds-neutral-200)}
+  .side.sm .collapse{width:calc(100% + 16px);margin-left:-8px;border-left:0;border-radius:0}
+
+  .main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+  .page-h{flex:none;height:var(--mds-layout-page-header-h);display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--mds-bg);border-bottom:1px solid var(--mds-border-light)}
+  .page-h h1{margin:0;font-size:var(--mds-font-size-h2);line-height:var(--mds-line-height-h2);font-weight:600}
+  .content{position:relative;flex:1;min-height:0;overflow-y:auto;padding:16px}
+  .stack{display:flex;flex-direction:column;gap:16px}
+  .card{background:var(--mds-bg);border-radius:8px;box-shadow:var(--mds-shadow-card)}
+  .card-b{padding:16px}
+  .card-h{display:flex;align-items:center;gap:8px;padding:12px 16px;min-height:52px}
+  h2.h3{margin:0;font-size:var(--mds-font-size-h3);line-height:var(--mds-line-height-h3);font-weight:600}
+  .grow{flex:1}
+  .mute{color:var(--mds-text-secondary)}
+  .sm12{font-size:12px;line-height:16px}
+  code{font:12px/16px ui-monospace,Consolas,monospace;background:var(--mds-bg-disabled);padding:1px 6px;border-radius:4px;word-break:break-all}
+  a{color:var(--mds-brand-600)}
+
+  /* ── Button: cao theo density, min-width 80px, radius 8px */
+  .btn{height:var(--mds-btn-height);min-width:var(--mds-btn-min-width);padding:0 14px;border-radius:8px;border:1px solid transparent;background:var(--mds-bg);color:var(--mds-text);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;cursor:pointer;text-decoration:none;user-select:none}
+  .btn.primary{background:var(--mds-brand-600);color:#fff}.btn.primary:hover{background:var(--mds-brand-700)}.btn.primary:active{background:var(--mds-brand-800)}
+  .btn.neutral{border-color:var(--mds-border)}.btn.neutral:hover{background:var(--mds-bg-hover-soft)}
+  .btn.outline{border-color:var(--mds-brand-600);color:var(--mds-brand-600)}.btn.outline:hover{background:var(--mds-brand-50)}
+  .btn.danger{background:var(--mds-danger);color:#fff}.btn.danger:hover{filter:brightness(.95)}
+  .btn.link{min-width:0;padding:0 4px;color:var(--mds-brand-600);background:transparent}.btn.link:hover{text-decoration:underline}
+  .btn.sm{height:28px;min-width:0;padding:0 10px}
+  .btn[disabled],.btn.busy{pointer-events:none}
+  .btn.busy:not(.primary){color:var(--mds-text-placeholder)}
+  .btn.busy::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .ibtn{width:var(--mds-btn-height);height:var(--mds-btn-height);border:0;border-radius:8px;background:transparent;color:var(--mds-icon-neutral);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none}
+  .ibtn:hover{background:var(--mds-bg-hover-soft)}
+  .ibtn.danger:hover{color:var(--mds-danger)}
+
+  /* ── Input / Textarea / Checkbox / Radio */
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+  .field>label,.lbl{font-weight:500}
+  .inp{display:flex;align-items:center;gap:8px;height:var(--mds-input-height);padding:0 12px;border:1px solid var(--mds-border);border-radius:8px;background:var(--mds-bg)}
+  .inp:hover,.ta:hover{border-color:var(--mds-brand-600)}
+  .inp:focus-within,.ta:focus{border-color:var(--mds-brand-600);box-shadow:0 0 0 3px rgba(4,153,228,.12)}
+  .inp input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent}
+  .inp.ro{background:var(--mds-bg-disabled)}.inp.ro:hover{border-color:var(--mds-border)}
+  .inp ::placeholder,.ta::placeholder{color:var(--mds-text-placeholder)}
+  .inp .ibtn{width:20px;height:20px;border-radius:4px}
+  .ta{width:100%;min-height:96px;resize:vertical;padding:8px 12px;border:1px solid var(--mds-border);border-radius:8px;background:var(--mds-bg);outline:0}
+  .chk,.rad{display:inline-flex;gap:8px;align-items:flex-start;cursor:pointer;user-select:none}
+  .chk input,.rad input{position:absolute;opacity:0;pointer-events:none}
+  .chk .bx{flex:none;width:16px;height:16px;margin-top:1px;border:1px solid var(--mds-border);border-radius:4px;background:var(--mds-bg);display:flex;align-items:center;justify-content:center;color:#fff}
+  .chk:hover .bx{border-color:var(--mds-brand-600)}
+  .chk input:checked+.bx{background:var(--mds-brand-600);border-color:var(--mds-brand-600)}
+  .chk input:not(:checked)+.bx .i{display:none}
+  .rad .dt{flex:none;width:16px;height:16px;margin-top:1px;border:1px solid var(--mds-border);border-radius:50%;background:var(--mds-bg);display:flex;align-items:center;justify-content:center}
+  .rad:hover .dt{border-color:var(--mds-brand-600)}
+  .rad input:checked+.dt{border-color:var(--mds-brand-600)}
+  .rad input:checked+.dt::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--mds-brand-600)}
+  .chk input:focus-visible+.bx,.rad input:focus-visible+.dt{outline:2px solid var(--mds-brand-600);outline-offset:2px}
+  .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 16px;margin:16px 0}
+  .modes .rad b{display:block;font-weight:500}
+  .foot{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .foot .grow{min-width:16px}
+  .opts{display:flex;gap:8px 24px;flex-wrap:wrap}
+
+  /* ── Tag (soft), tab, bảng */
+  .tag{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:500;line-height:1;white-space:nowrap;background:var(--mds-bg-disabled);color:var(--mds-text)}
+  .tag.brand{background:var(--mds-brand-100);color:var(--mds-brand-700)}
+  .tag.success{background:var(--mds-success-soft);color:var(--mds-success)}
+  .tag.warning{background:var(--mds-warning-soft);color:var(--mds-warning)}
+  .tag.danger{background:var(--mds-danger-soft);color:var(--mds-danger)}
+  .tabs{display:flex;gap:4px;height:48px;padding:0 16px;border-bottom:1px solid var(--mds-border-light)}
+  .tab{display:flex;align-items:center;gap:6px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:transparent;font-weight:500;color:var(--mds-text-secondary);cursor:pointer;margin-bottom:-1px}
+  .tab:hover{color:var(--mds-text)}
+  .tab.on{color:var(--mds-brand-600);border-bottom-color:var(--mds-brand-600);font-weight:600}
+  .tbl-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:820px}
+  th{height:var(--mds-dt-row-height);padding:0 12px;text-align:left;font-size:12px;font-weight:600;color:var(--mds-text-secondary);background:var(--mds-bg-disabled);white-space:nowrap}
+  td{padding:8px 12px;border-bottom:1px solid var(--mds-border-light);vertical-align:middle;height:var(--mds-dt-row-height-2)}
+  .tbl.compact td{height:var(--mds-dt-row-height);padding:4px 12px}
+  tbody tr:hover td{background:var(--mds-brand-50)}
+  td.num,th.num{text-align:right}
+  .cell-t{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cell-s{font-size:12px;line-height:16px;color:var(--mds-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cell-s.err{color:var(--mds-danger)}
+  .acts{display:flex;justify-content:flex-end;gap:2px;opacity:0;transition:opacity .1s}
+  tr:hover .acts,tr:focus-within .acts,tr.menu-open .acts{opacity:1}
+  .pg{display:flex;align-items:center;gap:8px;margin-top:6px}
+  .bar{flex:none;width:120px;height:6px;border-radius:9999px;background:var(--mds-bg-disabled);overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:9999px;background:var(--mds-brand-600);transition:width .3s}
+
+  /* ── Empty state */
+  .empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:48px 16px;text-align:center;color:var(--mds-text-secondary)}
+  .empty .ring{width:56px;height:56px;border-radius:50%;background:var(--mds-brand-50);color:var(--mds-brand-600);display:flex;align-items:center;justify-content:center}
+  .empty b{color:var(--mds-text);font-size:var(--mds-font-size-h3);line-height:var(--mds-line-height-h3);font-weight:600}
+
+  /* ── Cài đặt */
+  .set{max-width:800px}
+  .set .card-b{padding:16px 24px 24px}
+  .status{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .steps{margin:0 0 16px;padding-left:20px}
+  .steps li{margin:4px 0}
+  .sec{font-weight:600;margin:20px 0 8px}
+  .sec:first-child{margin-top:0}
+  .mini th{background:transparent;border-bottom:1px solid var(--mds-border-light)}
+  .set .tbl-wrap{border:1px solid var(--mds-border-light);border-radius:8px;margin-bottom:8px}
+  .set table{min-width:0}
+  .set tbody tr:last-child td{border-bottom:0}
+  .hint{padding:12px;border-radius:8px;background:var(--mds-info-soft);display:flex;gap:8px;align-items:flex-start;margin-bottom:16px}
+  .hint .i{color:var(--mds-info);margin-top:1px}
+  .formfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+
+  /* ── Tooltip, menu, dialog, toast (overlay dùng shadow nổi) */
+  #tip{position:fixed;z-index:1300;pointer-events:none;background:var(--mds-text);color:#fff;font-size:12px;line-height:16px;padding:4px 8px;border-radius:6px;max-width:320px}
+  .menu{position:fixed;z-index:1200;min-width:200px;padding:4px;background:var(--mds-bg);border-radius:var(--mds-radius-popup);box-shadow:var(--mds-shadow-md);border:1px solid var(--mds-border-light)}
+  .menu button{width:100%;height:32px;display:flex;align-items:center;gap:8px;padding:0 10px;border:0;background:transparent;border-radius:8px;cursor:pointer;text-align:left;color:var(--mds-text)}
+  .menu button .i{color:var(--mds-icon-neutral)}
+  .menu button:hover{background:var(--mds-bg-hover-soft)}
+  .menu button.danger,.menu button.danger .i{color:var(--mds-danger)}
+  .menu hr{border:0;border-top:1px solid var(--mds-border-light);margin:4px 0}
+  .overlay{position:fixed;inset:0;z-index:1250;background:rgba(16,20,27,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+  .dlg{width:420px;max-width:100%;background:var(--mds-bg);border-radius:var(--mds-radius-dialog);box-shadow:var(--mds-shadow-dialog);padding:20px}
+  .dlg h3{margin:0 0 8px;font-size:var(--mds-font-size-h3);line-height:var(--mds-line-height-h3);font-weight:600}
+  .dlg .formfoot{margin-top:20px}
+  #toasts{position:fixed;top:16px;right:16px;z-index:1400;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+  .toast{pointer-events:auto;display:flex;align-items:flex-start;gap:8px;max-width:400px;padding:10px 8px 10px 12px;background:var(--mds-bg);border-radius:8px;box-shadow:var(--mds-shadow-md);border:1px solid var(--mds-border)}
+  .toast p{margin:0;flex:1;min-width:0;word-break:break-word}
+  .toast .i.t-success{color:var(--mds-success)}.toast .i.t-error{color:var(--mds-danger)}.toast .i.t-info{color:var(--mds-info)}
+  .toast .ibtn{width:20px;height:20px;border-radius:4px}
+  .switcher{position:fixed;z-index:1200;left:16px;top:52px;width:260px;padding:8px;background:var(--mds-bg);color:var(--mds-text);border-radius:var(--mds-radius-popup);box-shadow:var(--mds-shadow-md)}
+  .switcher .it{display:flex;align-items:center;gap:12px;padding:8px;border-radius:8px;background:var(--mds-brand-50)}
+  .switcher .logo{background:var(--mds-brand-600);color:#fff}
+  @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<header>
-  <div style="font-size:26px">📥</div>
-  <div><h1>Xưởng Download</h1><small>yt-dlp · video chất lượng cao nhất · audio · Google Drive</small></div>
-</header>
-<main>
-  <section>
-    <div class="card">
-      <h2>Dán link (mỗi dòng một link)</h2>
-      <textarea id="urls" placeholder="https://www.youtube.com/watch?v=..."></textarea>
-      <div class="modes" id="modes">
-        <label><input type="radio" name="mode" value="best" checked><div><b>🎬 Video tốt nhất</b><span>Độ phân giải cao nhất, gốc</span></div></label>
-        <label><input type="radio" name="mode" value="1080"><div><b>🎬 1080p</b><span>H.264, dễ phát mọi nơi</span></div></label>
-        <label><input type="radio" name="mode" value="720"><div><b>🎬 720p</b><span>H.264, nhẹ hơn</span></div></label>
-        <label><input type="radio" name="mode" value="mp3"><div><b>🎵 MP3 320k</b><span>Chỉ lấy âm thanh</span></div></label>
-        <label><input type="radio" name="mode" value="audio"><div><b>🎵 Audio gốc</b><span>m4a/opus, không nén lại</span></div></label>
+<div class="app">
+  <header class="hdr">
+    <button class="hbtn" id="switchBtn" data-tip="Chuyển ứng dụng" aria-label="Chuyển ứng dụng"><span class="dots9"></span></button>
+    <span class="logo"><i class="i s20" style="--src:url(/mds/icons/download.svg)"></i></span>
+    <span class="name">Xưởng Download</span>
+    <span class="grow"></span>
+    <div class="cluster">
+      <button class="hbtn" id="gearBtn" data-tip="Thiết lập" aria-label="Thiết lập"><i class="i s20" style="--src:url(/mds/icons/settings.svg)"></i></button>
+      <span class="avatar" data-tip="Người dùng máy này"><i class="i" style="--src:url(/mds/icons/user.svg)"></i></span>
+    </div>
+  </header>
+  <div class="body">
+    <aside class="side" id="side">
+      <nav class="nav">
+        <a href="#/download" data-nav="download"><i class="i s20" style="--src:url(/mds/icons/download.svg)"></i><span>Tải xuống</span></a>
+        <a href="#/settings" data-nav="settings"><i class="i s20" style="--src:url(/mds/icons/settings.svg)"></i><span>Thiết lập</span></a>
+      </nav>
+      <button class="collapse" id="collapseBtn" data-tip="Thu gọn" aria-label="Thu gọn menu"><i class="i s20" id="collapseIc" style="--src:url(/mds/icons/chevrons-left.svg)"></i></button>
+    </aside>
+    <div class="main">
+      <div class="page-h"><h1 id="pageTitle">Tải xuống</h1></div>
+      <div class="content">
+        <!-- Trang Tải xuống -->
+        <div class="stack" id="vDownload">
+          <section class="card">
+            <div class="card-b">
+              <h2 class="h3" style="margin-bottom:12px">Dán link (mỗi dòng một link)</h2>
+              <textarea class="ta" id="urls" placeholder="https://www.youtube.com/watch?v=..."></textarea>
+              <div class="modes" id="modes" role="radiogroup" aria-label="Kiểu tải">
+                <label class="rad"><input type="radio" name="mode" value="best" checked><span class="dt"></span><span><b>Video tốt nhất</b><span class="mute sm12">Độ phân giải cao nhất, gốc</span></span></label>
+                <label class="rad"><input type="radio" name="mode" value="1080"><span class="dt"></span><span><b>1080p</b><span class="mute sm12">H.264, dễ phát mọi nơi</span></span></label>
+                <label class="rad"><input type="radio" name="mode" value="720"><span class="dt"></span><span><b>720p</b><span class="mute sm12">H.264, nhẹ hơn</span></span></label>
+                <label class="rad"><input type="radio" name="mode" value="mp3"><span class="dt"></span><span><b>MP3 320k</b><span class="mute sm12">Chỉ lấy âm thanh</span></span></label>
+                <label class="rad"><input type="radio" name="mode" value="audio"><span class="dt"></span><span><b>Audio gốc</b><span class="mute sm12">m4a/opus, không nén lại</span></span></label>
+              </div>
+              <div class="foot">
+                <div class="opts">
+                  <label class="chk" id="driveOpt" hidden><input type="checkbox" id="toDrive"><span class="bx"><i class="i s12" style="--src:url(/mds/icons/check.svg)"></i></span><span>Tự đưa lên Google Drive và lấy link</span></label>
+                  <label class="chk" data-tip="Link dạng watch?v=...&amp;list=... mặc định chỉ tải 1 video"><input type="checkbox" id="wholeList"><span class="bx"><i class="i s12" style="--src:url(/mds/icons/check.svg)"></i></span><span>Link video có kèm playlist: tải cả playlist</span></label>
+                </div>
+                <span class="grow"></span>
+                <button class="btn primary" id="go"><i class="i" style="--src:url(/mds/icons/download.svg)"></i>Tải xuống</button>
+              </div>
+            </div>
+          </section>
+          <section class="card">
+            <div class="card-h">
+              <h2 class="h3">Danh sách tải</h2><span class="tag" id="count" hidden></span>
+              <span class="grow"></span>
+              <button class="btn neutral" id="clearBtn"><i class="i" style="--src:url(/mds/icons/trash.svg)"></i>Xóa mục đã xong</button>
+            </div>
+            <div id="jobs"></div>
+          </section>
+        </div>
+        <!-- Trang Thiết lập -->
+        <div class="set" id="vSettings" hidden>
+          <section class="card">
+            <div class="tabs" role="tablist" id="tabs">
+              <button class="tab" role="tab" data-tab="drive"><i class="i" style="--src:url(/mds/icons/cloud-upload.svg)"></i>Google Drive</button>
+              <button class="tab" role="tab" data-tab="telegram"><i class="i" style="--src:url(/mds/icons/send.svg)"></i>Telegram</button>
+              <button class="tab" role="tab" data-tab="general"><i class="i" style="--src:url(/mds/icons/settings.svg)"></i>Cài đặt chung</button>
+            </div>
+            <div class="card-b" id="settingsBody"></div>
+          </section>
+        </div>
       </div>
-      <div class="row">
-        <button class="pri" id="go">Tải xuống</button>
-        <label class="row mute" id="driveOpt" style="gap:6px"><input type="checkbox" id="toDrive"> Tự đưa lên Google Drive và lấy link</label>
-        <label class="row mute" style="gap:6px" title="Link dạng watch?v=...&list=... mặc định chỉ tải 1 video"><input type="checkbox" id="wholeList"> Link video có kèm playlist → tải cả playlist</label>
-      </div>
     </div>
-    <div class="card" style="margin-top:14px">
-      <div class="row" style="justify-content:space-between"><h2>Danh sách tải <span class="mute" id="count"></span></h2><button onclick="clearDone()" style="padding:3px 10px;font-size:13px">Xóa các mục đã xong</button></div>
-      <div id="jobs"><div class="mute">Chưa có gì. Dán link ở trên rồi bấm Tải xuống.</div></div>
-    </div>
-  </section>
-
-  <aside class="side">
-    <div class="card">
-      <h2>Google Drive</h2>
-      <div id="drive"></div>
-    </div>
-    <div class="card">
-      <h2>Telegram</h2>
-      <div id="tg"></div>
-    </div>
-    <div class="card">
-      <h2>Cài đặt</h2>
-      <div id="settings"></div>
-    </div>
-  </aside>
-</main>
-<div id="toast"></div>
+  </div>
+</div>
+<div id="tip" hidden></div>
+<div id="toasts" aria-live="polite"></div>
 <script>
 const $=s=>document.querySelector(s);
 const H={'X-Requested-With':'xuong','Content-Type':'application/json'};
-const MODE={best:'Video tốt nhất',1080:'1080p',720:'720p',mp3:'MP3',audio:'Audio gốc'};
-const ST={queued:'Đang chờ',expanding:'Đọc playlist',downloading:'Đang tải',processing:'Đang xử lý',uploading:'Đang lên Drive',done:'Xong',error:'Lỗi'};
-let S=null;
-const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
-async function api(p,b){const r=await fetch(p,{method:'POST',headers:H,body:JSON.stringify(b||{})});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+const MODE={best:'Video tốt nhất',1080:'1080p',720:'720p',mp3:'MP3 320k',audio:'Audio gốc'};
+const ST={queued:['Đang chờ',''],expanding:['Đọc playlist','brand'],downloading:['Đang tải','brand'],processing:['Đang xử lý','brand'],uploading:['Đang lên Drive','brand'],done:['Xong','success'],error:['Lỗi','danger']};
+const BUSY=['queued','expanding','downloading','processing','uploading'];
+let S=null,lastJobs='',lastSet='',draft={};
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=(n,c='')=>`<i class="i ${c}" style="--src:url(/mds/icons/${n}.svg)"></i>`;
 const mb=n=>n>1073741824?(n/1073741824).toFixed(2)+' GB':(n/1048576).toFixed(1)+' MB';
+async function api(p,b){const r=await fetch(p,{method:'POST',headers:H,body:JSON.stringify(b||{})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
 
+/* ── Toast: góc trên phải, tự đóng sau 5s, tối đa 3 */
+function toast(msg,type='info'){
+  const box=$('#toasts');const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');
+  el.innerHTML=`${ic({success:'circle-check',error:'circle-x',info:'info-circle'}[type],'s20 t-'+type)}<p>${esc(msg)}</p><button class="ibtn" aria-label="Đóng thông báo">${ic('x')}</button>`;
+  const rm=()=>el.remove();el.querySelector('button').onclick=rm;box.prepend(el);setTimeout(rm,5000);
+  while(box.children.length>3)box.lastChild.remove();
+}
+const fail=e=>toast(e.message||String(e),'error');
+
+/* ── Tooltip chung cho mọi [data-tip] */
+const tip=$('#tip');
+document.addEventListener('mouseover',e=>{const t=e.target.closest('[data-tip]');if(!t){tip.hidden=true;return}
+  tip.textContent=t.dataset.tip;tip.hidden=false;const r=t.getBoundingClientRect(),w=tip.offsetWidth;
+  tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';tip.style.top=(r.bottom+6)+'px'});
+document.addEventListener('mousedown',()=>tip.hidden=true);
+
+/* ── Dialog xác nhận (Hủy bên trái, nút chính ngoài cùng bên phải) */
+function confirmDlg(title,msg,ok='Đồng ý',danger=false){
+  return new Promise(res=>{
+    const ov=document.createElement('div');ov.className='overlay';
+    ov.innerHTML=`<div class="dlg" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><div class="mute">${esc(msg)}</div>
+      <div class="formfoot"><button class="btn neutral" data-r="0">Hủy</button><button class="btn ${danger?'danger':'primary'}" data-r="1">${esc(ok)}</button></div></div>`;
+    const done=v=>{ov.remove();document.removeEventListener('keydown',kd);res(v)};
+    const kd=e=>{if(e.key==='Escape')done(false)};document.addEventListener('keydown',kd);
+    ov.onclick=e=>{if(e.target===ov)done(false);const b=e.target.closest('[data-r]');if(b)done(b.dataset.r==='1')};
+    document.body.appendChild(ov);ov.querySelector('[data-r="1"]').focus();
+  });
+}
+
+/* ── Menu thao tác (More) */
+let menuEl=null,menuRow=null;
+function closeMenu(){if(menuEl){menuEl.remove();menuEl=null}if(menuRow){menuRow.classList.remove('menu-open');menuRow=null}}
+function openMenu(btn,items){
+  closeMenu();menuEl=document.createElement('div');menuEl.className='menu';menuEl.setAttribute('role','menu');
+  menuEl.innerHTML=items.map(i=>i==='-'?'<hr>':`<button role="menuitem" class="${i.danger?'danger':''}" data-k="${i.k}">${ic(i.icon)}${esc(i.label)}</button>`).join('');
+  document.body.appendChild(menuEl);
+  const r=btn.getBoundingClientRect(),w=menuEl.offsetWidth,h=menuEl.offsetHeight;
+  menuEl.style.left=Math.max(8,r.right-w)+'px';menuEl.style.top=(r.bottom+h+8>innerHeight?r.top-h-4:r.bottom+4)+'px';
+  menuRow=btn.closest('tr');if(menuRow)menuRow.classList.add('menu-open');
+  menuEl.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const f=items.find(i=>i.k===b.dataset.k);closeMenu();f.run()};
+}
+document.addEventListener('mousedown',e=>{if(menuEl&&!menuEl.contains(e.target)&&!e.target.closest('[data-more]'))closeMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();$('#switch')?.remove()}});
+
+/* ── Điều hướng: #/download, #/settings/<tab> */
+function route(){
+  const [,page='download',tab]=(location.hash||'#/download').split('/');
+  const p=page==='settings'?'settings':'download';
+  const t=['drive','telegram','general'].includes(tab)?tab:'drive';
+  $('#vDownload').hidden=p!=='download';$('#vSettings').hidden=p!=='settings';
+  document.querySelectorAll('[data-nav]').forEach(a=>{a.classList.toggle('on',a.dataset.nav===p);p===a.dataset.nav?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  const title=p==='settings'?'Thiết lập':'Tải xuống';$('#pageTitle').textContent=title;document.title=title+' - Xưởng Download';
+  document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  route.p=p;route.t=t;lastSet='';renderSettings(true);
+}
+addEventListener('hashchange',route);
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>location.hash='#/settings/'+b.dataset.tab);
+$('#gearBtn').onclick=()=>location.hash='#/settings';
+
+/* ── Sidebar thu gọn / mở rộng */
+function setSide(sm){$('#side').classList.toggle('sm',sm);$('#collapseIc').style.setProperty('--src',`url(/mds/icons/chevrons-${sm?'right':'left'}.svg)`);
+  $('#collapseBtn').dataset.tip=sm?'Mở rộng':'Thu gọn';try{localStorage.setItem('mds-sidebar-sm',sm?'1':'')}catch(e){}}
+$('#collapseBtn').onclick=()=>setSide(!$('#side').classList.contains('sm'));
+try{setSide(!!localStorage.getItem('mds-sidebar-sm'))}catch(e){}
+
+/* ── App switcher 9 chấm */
+$('#switchBtn').onclick=e=>{e.stopPropagation();const old=$('#switch');if(old)return old.remove();
+  const d=document.createElement('div');d.id='switch';d.className='switcher';
+  d.innerHTML=`<div class="mute sm12" style="padding:4px 8px">Ứng dụng</div><div class="it"><span class="logo">${ic('download','s20')}</span><div><b>Xưởng Download</b><div class="mute sm12">Đang mở</div></div></div>`;
+  document.body.appendChild(d)};
+document.addEventListener('mousedown',e=>{const s=$('#switch');if(s&&!s.contains(e.target)&&!e.target.closest('#switchBtn'))s.remove()});
+
+/* ── Danh sách tải */
+function rowHtml(j){
+  const busy=BUSY.includes(j.status),[lbl,col]=ST[j.status]||[j.status,''];
+  const sub=j.error?`<div class="cell-s err" title="${esc(j.error)}">${esc(j.error)}</div>`
+    :j.playlist?`<div class="cell-s" title="${esc(j.playlist)}">Playlist: ${esc(j.playlist)} #${j.index}</div>`
+    :j.drive_link&&j.drive_public===false?'<div class="cell-s">Link Drive chỉ tài khoản của bạn mở được</div>'
+    :`<div class="cell-s" title="${esc(j.url)}">${esc(j.url)}</div>`;
+  const prog=busy&&j.status!=='queued'?`<div class="pg"><div class="bar"><i style="width:${j.percent||0}%"></i></div><span class="cell-s">${j.percent||0}%${j.speed?' · '+esc(j.speed):''}${j.eta?' · còn '+esc(j.eta):''}</span></div>`:'';
+  const done=j.status==='done'&&j.file;
+  const acts=(done?`<button class="ibtn" data-tip="Mở file" data-a="open" aria-label="Mở file">${ic('external-link','s20')}</button>
+    <button class="ibtn" data-tip="Mở vị trí file" data-a="reveal" aria-label="Mở vị trí file">${ic('folder','s20')}</button>
+    <a class="ibtn" data-tip="Tải về trình duyệt" aria-label="Tải về trình duyệt" href="/files/${j.id}/${encodeURIComponent(j.file)}">${ic('download','s20')}</a>`:'')
+    +(!busy||done?`<button class="ibtn" data-tip="Khác" data-more aria-label="Khác" aria-haspopup="menu">${ic('dots','s20')}</button>`:'');
+  return `<tr data-id="${j.id}"><td><div class="cell-t" title="${esc(j.title||j.url)}">${esc(j.title||j.url)}</div>${sub}</td>
+    <td>${MODE[j.mode]||''}</td><td class="num">${j.size?mb(j.size):''}</td>
+    <td><span class="tag ${col}">${lbl}</span>${j.drive_link?' <span class="tag success">Đã lên Drive</span>':''}${prog}</td>
+    <td><div class="acts">${acts}</div></td></tr>`;
+}
 function renderJobs(){
-  const box=$('#jobs');
-  if(!S.jobs.length){box.innerHTML='<div class="mute">Chưa có gì. Dán link ở trên rồi bấm Tải xuống.</div>';$('#count').textContent='';return}
-  $('#count').textContent='('+S.jobs.length+')';
-  box.innerHTML=S.jobs.map(j=>{
-    const busy=['queued','expanding','downloading','processing','uploading'].includes(j.status);
-    const acts=[];
-    if(j.status==='done'&&j.file){
-      acts.push(`<button onclick="act('${j.id}','open')">▶ Mở file</button>`);
-      acts.push(`<button onclick="act('${j.id}','reveal')">📂 Mở vị trí file</button>`);
-      acts.push(`<a class="btn" href="/files/${j.id}/${encodeURIComponent(j.file)}">⬇ Tải về trình duyệt</a>`);
-      acts.push(`<button onclick="copy(${esc(JSON.stringify(S.dir+'\\'+j.id+'\\'+j.file))})">Sao chép đường dẫn</button>`);
-      if(j.drive_link)acts.push(`<a class="btn" href="${esc(j.drive_link)}" target="_blank">Mở link Drive</a><button onclick="copy('${esc(j.drive_link)}')">Sao chép link Drive</button>`);
-      else if(S.drive.connected)acts.push(`<button onclick="act('${j.id}','drive')">☁ Đưa lên Drive</button>`);
-    }
-    if(!busy)acts.push(`<button onclick="act('${j.id}','delete')">🗑 Xóa</button>`);
-    return `<div class="job"><div class="title">${esc(j.title||j.url)}</div>
-      <div class="row mute"><span class="tag ${j.status}">${ST[j.status]}</span>${j.playlist?`<span class="tag" title="${esc(j.playlist)}">📃 ${esc(j.playlist.slice(0,28))} #${j.index}</span>`:''}<span>${MODE[j.mode]}</span>${j.size?`<span>${mb(j.size)}</span>`:''}
-      ${busy&&j.status!=='queued'?`<span>${j.percent||0}% ${esc(j.speed)} ${j.eta?'· còn '+esc(j.eta):''}</span>`:''}
-      ${j.drive_link&&j.drive_public===false?'<span>Link chỉ tài khoản của bạn mở được</span>':''}</div>
-      ${busy?`<div class="bar"><i style="width:${j.percent||0}%"></i></div>`:''}
-      ${j.error?`<div class="err">${esc(j.error)}</div>`:''}
-      <div class="acts">${acts.join('')}</div></div>`}).join('');
+  const sig=JSON.stringify(S.jobs)+S.drive.connected;if(sig===lastJobs)return;lastJobs=sig;
+  const c=$('#count');c.hidden=!S.jobs.length;c.textContent=S.jobs.length;
+  $('#jobs').innerHTML=S.jobs.length
+    ?`<div class="tbl-wrap"><table class="tbl"><colgroup><col><col style="width:130px"><col style="width:100px"><col style="width:250px"><col style="width:150px"></colgroup>
+      <thead><tr><th>Tên</th><th>Kiểu tải</th><th class="num">Dung lượng</th><th>Trạng thái</th><th></th></tr></thead><tbody>${S.jobs.map(rowHtml).join('')}</tbody></table></div>`
+    :`<div class="empty"><span class="ring">${ic('download','s24')}</span><b>Chưa có tác vụ nào</b><span>Dán link ở trên rồi bấm Tải xuống. Video xong sẽ hiện ở đây.</span></div>`;
+  $('#driveOpt').hidden=!S.drive.connected;
 }
-function renderSide(){
-  const d=S.drive;
-  $('#driveOpt').style.display=d.connected?'flex':'none';
-  if(d.connected){
-    $('#drive').innerHTML='<div><span class="dot on"></span>Đã kết nối</div><div class="mute" style="margin:6px 0">File lớn hơn 49 MB gửi qua Telegram sẽ tự lên Drive (thư mục <code>yt-dlp-bot</code>, tự xóa sau 7 ngày).</div><button onclick="disc()">Ngắt kết nối</button>';
-  }else if(d.has_creds){
-    $('#drive').innerHTML='<div><span class="dot off"></span>Chưa đăng nhập</div><p class="mute">Đã có OAuth client. Bấm để đăng nhập tài khoản Google.</p><a class="btn pri" href="/drive/login">Đăng nhập Google</a>';
-  }else{
-    $('#drive').innerHTML=`<div><span class="dot off"></span>Chưa thiết lập</div>
-    <ol><li>Vào <a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a>, tạo project.</li>
-    <li>Bật <b>Google Drive API</b>.</li>
-    <li>OAuth consent screen: chọn <b>Internal</b> (tài khoản Workspace) hoặc External rồi <b>Publish app</b>.</li>
-    <li>Credentials → Create → <b>OAuth client ID</b> → loại <b>Desktop app</b> → tải JSON.</li></ol>
-    <input type="file" id="cf" accept=".json" style="font-size:12px;width:100%">
-    <details style="margin-top:6px"><summary>hoặc dán nội dung JSON</summary><textarea id="ct" style="min-height:70px"></textarea><button onclick="saveCreds($('#ct').value)" style="margin-top:6px">Lưu</button></details>`;
-    $('#cf').onchange=async e=>{const f=e.target.files[0];if(f)saveCreds(await f.text())};
+$('#jobs').addEventListener('click',e=>{
+  const tr=e.target.closest('tr[data-id]');if(!tr)return;const id=tr.dataset.id,j=S.jobs.find(x=>x.id===id);if(!j)return;
+  const a=e.target.closest('[data-a]');if(a)return act(id,a.dataset.a);
+  const m=e.target.closest('[data-more]');if(!m)return;
+  const it=[];
+  if(j.status==='done'&&j.file){
+    it.push({k:'cp',icon:'copy',label:'Sao chép đường dẫn',run:()=>copy(S.dir+'\\'+j.id+'\\'+j.file)});
+    if(j.drive_link){it.push({k:'dl',icon:'external-link',label:'Mở link Drive',run:()=>window.open(j.drive_link,'_blank','noopener')});
+      it.push({k:'cl',icon:'link',label:'Sao chép link Drive',run:()=>copy(j.drive_link)})}
+    else if(S.drive.connected)it.push({k:'up',icon:'cloud-upload',label:'Đưa lên Drive',run:()=>act(id,'drive')});
+    it.push('-');
   }
-  const T=S.telegram;
-  const ids=T.allowed.map(i=>`<div class="row" style="justify-content:space-between"><code>${i}</code><button onclick="tgRevoke(${i})" style="padding:2px 8px;font-size:12px">Gỡ</button></div>`).join('');
-  const den=T.denied.map(d=>`<div class="row" style="justify-content:space-between;margin-top:4px"><span class="mute">${esc(d.name)} ${d.username?'(@'+esc(d.username)+')':''} <code>${d.id}</code></span><button class="pri" onclick="tgAllow(${d.id})" style="padding:3px 10px;font-size:12px">Cho phép</button></div>`).join('');
-  if(!document.activeElement||document.activeElement.id!=='tgtoken'){
-    $('#tg').innerHTML=T.token
-      ?`<div><span class="dot on"></span>Bot ${T.username?'<b>@'+esc(T.username)+'</b> ':''}đang chạy</div>
-        <div class="mute" style="margin:8px 0 4px">Người được phép dùng bot:</div>${ids||'<div class="mute">Chưa có ai.</div>'}
-        ${den?'<div class="mute" style="margin:10px 0 2px">Vừa nhắn bot (chưa được phép):</div>'+den:'<div class="mute" style="margin-top:8px">Mở Telegram, nhắn <code>/start</code> cho bot, người nhắn sẽ hiện ở đây để bạn bấm Cho phép.</div>'}
-        <details style="margin-top:10px"><summary>Đổi / gỡ token</summary><input id="tgtoken" type="password" placeholder="Token mới" style="width:100%;margin:6px 0;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"><button onclick="tgToken()">Lưu</button> <button onclick="tgToken(true)">Gỡ token</button></details>`
-      :`<div><span class="dot off"></span>Chưa thiết lập</div>
-        <ol><li>Mở Telegram, nhắn <b>@BotFather</b>, gõ <code>/newbot</code> và làm theo.</li><li>Dán token BotFather gửi vào ô dưới.</li></ol>
-        <input id="tgtoken" type="password" placeholder="123456789:AA..." style="width:100%;margin:4px 0 8px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">
-        <button class="pri" onclick="tgToken()">Kết nối bot</button>`;
-  }
-  const st=S.settings;
-  if(!document.activeElement||!['setdir','setcookie'].includes(document.activeElement.id)){
-    $('#settings').innerHTML=`<label class="mute">Thư mục lưu file</label>
-      <input id="setdir" value="${esc(st.download_dir)}" style="width:100%;margin:3px 0 8px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">
-      <label class="mute">File cookies.txt (tùy chọn, cho link cần đăng nhập)</label>
-      <input id="setcookie" value="${esc(st.cookies_file)}" placeholder="C:\...\cookies.txt" style="width:100%;margin:3px 0 8px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">
-      <button onclick="saveSettings()">Lưu và khởi động lại</button>
-      <div class="mute" style="margin-top:8px">yt-dlp ${esc(st.ytdlp)}</div>`;
-  }
-}
-async function saveCreds(t){try{await api('/api/drive/creds',{text:t});toast('Đã lưu. Bấm Đăng nhập Google.');load()}catch(e){toast('Lỗi: '+e.message)}}
-async function clearDone(){const ids=S.jobs.filter(j=>j.status==='done'||j.status==='error').map(j=>j.id);if(!ids.length)return;if(!confirm('Xóa '+ids.length+' mục đã xong (cả file trên máy)?'))return;for(const id of ids){try{await api(`/api/job/${id}/delete`)}catch(e){}}load()}
-async function tgToken(remove){const v=remove?'':($('#tgtoken').value||'').trim();if(!remove&&!v)return toast('Chưa nhập token');
-  try{const r=await api('/api/telegram/token',{token:v});toast(remove?'Đã gỡ token, đang khởi động lại...':'Đã kết nối @'+r.username+', đang khởi động lại...');setTimeout(load,8000)}catch(e){toast(e.message)}}
-async function tgAllow(id){try{await api('/api/telegram/allow',{id});load()}catch(e){toast(e.message)}}
-async function tgRevoke(id){if(confirm('Gỡ quyền của ID '+id+'?')){await api('/api/telegram/revoke',{id});load()}}
-async function saveSettings(){try{await api('/api/settings',{download_dir:$('#setdir').value,cookies_file:$('#setcookie').value});toast('Đã lưu, đang khởi động lại...');setTimeout(load,8000)}catch(e){toast(e.message)}}
-async function disc(){if(confirm('Ngắt kết nối Google Drive?')){await api('/api/drive/disconnect');load()}}
-async function act(id,a){try{await api(`/api/job/${id}/${a}`);load()}catch(e){toast(e.message)}}
-function copy(t){navigator.clipboard.writeText(t).then(()=>toast('Đã sao chép'))}
-async function load(){try{S=await (await fetch('/api/state')).json();renderJobs();renderSide()}catch(e){}}
-$('#go').onclick=async()=>{
+  if(!BUSY.includes(j.status))it.push({k:'rm',icon:'trash',label:'Xóa',danger:true,run:async()=>{if(await confirmDlg('Xóa mục này?','File trên máy cũng bị xóa và không khôi phục được.','Xóa',true))act(id,'delete')}});
+  openMenu(m,it);
+});
+async function act(id,a){try{await api(`/api/job/${id}/${a}`);load()}catch(e){fail(e)}}
+function copy(t){navigator.clipboard.writeText(t).then(()=>toast('Đã sao chép','success'))}
+$('#clearBtn').onclick=async()=>{
+  const ids=S.jobs.filter(j=>j.status==='done'||j.status==='error').map(j=>j.id);
+  if(!ids.length)return toast('Chưa có mục nào đã xong');
+  if(!await confirmDlg('Xóa '+ids.length+' mục đã xong?','File trên máy cũng bị xóa và không khôi phục được.','Xóa',true))return;
+  for(const id of ids){try{await api(`/api/job/${id}/delete`)}catch(e){}}load();
+};
+$('#go').onclick=async e=>{
+  const b=e.currentTarget;if(b.classList.contains('busy'))return;
+  if(!$('#urls').value.trim()){$('#urls').focus();return toast('Chưa nhập link nào','error')}
+  b.classList.add('busy');
   try{
     const r=await api('/api/download',{urls:$('#urls').value,mode:document.querySelector('input[name=mode]:checked').value,drive:$('#toDrive').checked,playlist:$('#wholeList').checked});
-    $('#urls').value='';toast('Đã thêm '+r.ids.length+' link');load();
-  }catch(e){toast(e.message)}
+    $('#urls').value='';toast('Đã thêm '+r.ids.length+' link','success');load();
+  }catch(e){fail(e);$('#urls').focus()}finally{b.classList.remove('busy')}
 };
+
+/* ── Thiết lập */
+const fld=(id,label,val,o={})=>`<div class="field"><label for="${id}">${label}</label>
+  <div class="inp ${o.ro?'ro':''}"><input id="${id}" ${o.type?`type="${o.type}"`:''} value="${esc(draft[id]??val)}" placeholder="${esc(o.ph||'')}" ${o.ro?'readonly':''} autocomplete="off" spellcheck="false" oninput="draft['${id}']=this.value">
+  ${o.type==='password'?`<button class="ibtn" type="button" data-tip="Hiện/ẩn" aria-label="Hiện hoặc ẩn token" onclick="const i=this.previousElementSibling;i.type=i.type==='password'?'text':'password'">${ic('eye')}</button>`:''}</div>
+  ${o.help?`<div class="mute sm12">${o.help}</div>`:''}</div>`;
+function setHtml(){
+  const t=route.t,d=S.drive,T=S.telegram,st=S.settings;
+  if(t==='drive'){
+    if(d.connected)return `<div class="status"><span class="tag success">Đã kết nối</span></div>
+      <p style="margin-top:0">File lớn hơn 49 MB gửi qua Telegram sẽ tự lên Google Drive (thư mục <code>yt-dlp-bot</code>, tự xóa sau 7 ngày). Ở trang Tải xuống có thêm tùy chọn đưa file lên Drive.</p>
+      <div class="formfoot"><button class="btn neutral" onclick="disc(this)">Ngắt kết nối</button></div>`;
+    if(d.has_creds)return `<div class="status"><span class="tag warning">Chưa đăng nhập</span></div>
+      <p style="margin-top:0">Đã có OAuth client. Bấm để đăng nhập tài khoản Google và cấp quyền cho thư mục <code>yt-dlp-bot</code>.</p>
+      <div class="formfoot"><button class="btn neutral" onclick="discCreds(this)">Dùng file khác</button><a class="btn primary" href="/drive/login">Đăng nhập Google</a></div>`;
+    return `<div class="status"><span class="tag warning">Chưa thiết lập</span></div>
+      <ol class="steps"><li>Vào <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a>, tạo project.</li>
+      <li>Bật <b>Google Drive API</b>.</li>
+      <li>OAuth consent screen: chọn <b>Internal</b> (tài khoản Workspace) hoặc External rồi <b>Publish app</b>.</li>
+      <li>Credentials, Create, <b>OAuth client ID</b>, loại <b>Desktop app</b>, tải file JSON.</li></ol>
+      <div class="field"><label>File OAuth client (JSON)</label><div><button class="btn neutral" onclick="$('#cf').click()">${ic('file-import')}Chọn file JSON</button><input type="file" id="cf" accept=".json" hidden></div></div>
+      <div class="field"><label for="ct">Hoặc dán nội dung JSON</label><textarea class="ta" id="ct" oninput="draft.ct=this.value">${esc(draft.ct||'')}</textarea></div>
+      <div class="formfoot"><button class="btn primary" onclick="saveCreds($('#ct').value,this)">Lưu</button></div>`;
+  }
+  if(t==='telegram'){
+    const ids=T.allowed.map(i=>`<tr><td>${i}</td><td class="num"><button class="ibtn danger" data-tip="Gỡ quyền" aria-label="Gỡ quyền ${i}" onclick="tgRevoke(${i})">${ic('trash','s20')}</button></td></tr>`).join('');
+    const den=T.denied.map(x=>`<tr><td>${esc(x.name)}${x.username?' <span class="mute">@'+esc(x.username)+'</span>':''}</td><td>${x.id}</td><td class="num"><button class="btn outline sm" onclick="tgAllow(${x.id},this)">Cho phép</button></td></tr>`).join('');
+    if(T.token)return `<div class="status"><span class="tag success">Bot đang chạy</span>${T.username?`<b>@${esc(T.username)}</b>`:''}</div>
+      <div class="sec">Người được phép dùng bot</div>
+      ${ids?`<div class="tbl-wrap"><table class="mini"><thead><tr><th>ID Telegram</th><th></th></tr></thead><tbody>${ids}</tbody></table></div>`:'<div class="mute" style="margin-bottom:8px">Chưa có ai. Nhắn <code>/start</code> cho bot để thêm.</div>'}
+      <div class="sec">Vừa nhắn bot (chưa được phép)</div>
+      ${den?`<div class="tbl-wrap"><table class="mini"><thead><tr><th>Tên</th><th>ID</th><th></th></tr></thead><tbody>${den}</tbody></table></div>`
+        :`<div class="hint">${ic('info-circle','s20')}<div>Mở Telegram, nhắn <code>/start</code> cho bot. Người nhắn sẽ hiện ở đây để bạn bấm Cho phép.</div></div>`}
+      <div class="sec">Đổi hoặc gỡ token</div>
+      ${fld('tgtoken','Token mới',"",{type:'password',ph:'123456789:AA...'})}
+      <div class="formfoot"><button class="btn neutral" onclick="tgToken(this,true)">Gỡ token</button><button class="btn primary" onclick="tgToken(this)">Cập nhật token</button></div>`;
+    return `<div class="status"><span class="tag warning">Chưa thiết lập</span></div>
+      <ol class="steps"><li>Mở Telegram, nhắn <b>@BotFather</b>, gõ <code>/newbot</code> và làm theo.</li><li>Dán token BotFather gửi vào ô dưới.</li></ol>
+      ${fld('tgtoken','Token bot',"",{type:'password',ph:'123456789:AA...'})}
+      <div class="formfoot"><button class="btn primary" onclick="tgToken(this)">Kết nối bot</button></div>`;
+  }
+  return fld('setdir','Thư mục lưu file',st.download_dir)
+    +fld('setcookie','File cookies.txt (tùy chọn)',st.cookies_file,{ph:'C:\\...\\cookies.txt',help:'Dùng cho link cần đăng nhập (Instagram, Facebook riêng tư, Vimeo...).'})
+    +fld('ytv','Phiên bản yt-dlp',st.ytdlp,{ro:true})
+    +`<div class="formfoot"><button class="btn primary" onclick="saveSettings(this)">Lưu và khởi động lại</button></div>`;
+}
+function renderSettings(force){
+  if(!S||route.p!=='settings')return;
+  const sig=JSON.stringify([route.t,S.drive,S.telegram,S.settings]);
+  const ae=document.activeElement,typing=ae&&$('#settingsBody').contains(ae)&&/INPUT|TEXTAREA/.test(ae.tagName);
+  if(!force&&(sig===lastSet||typing))return;
+  lastSet=sig;$('#settingsBody').innerHTML=setHtml();
+  const cf=$('#cf');if(cf)cf.onchange=async e=>{const f=e.target.files[0];if(f)saveCreds(await f.text())};
+}
+async function busy(b,fn){if(b&&b.classList.contains('busy'))return;b&&b.classList.add('busy');try{return await fn()}catch(e){fail(e)}finally{b&&b.classList.remove('busy')}}
+const saveCreds=(t,b)=>busy(b,async()=>{await api('/api/drive/creds',{text:t});draft.ct='';toast('Đã lưu. Bấm Đăng nhập Google.','success');load(true)});
+const disc=b=>busy(b,async()=>{if(await confirmDlg('Ngắt kết nối Google Drive?','Bot sẽ không gửi link Drive cho file lớn nữa cho đến khi bạn kết nối lại.','Ngắt kết nối',true)){await api('/api/drive/disconnect');load(true)}});
+const discCreds=b=>busy(b,async()=>{await api('/api/drive/disconnect');load(true)});
+const tgToken=(b,remove)=>busy(b,async()=>{
+  const v=remove?'':(($('#tgtoken').value)||'').trim();
+  if(remove){if(!await confirmDlg('Gỡ token bot?','Bot Telegram sẽ dừng hoạt động cho đến khi bạn nhập token mới.','Gỡ token',true))return}
+  else if(!v){$('#tgtoken').focus();return toast('Chưa nhập token','error')}
+  const r=await api('/api/telegram/token',{token:v});draft.tgtoken='';
+  toast(remove?'Đã gỡ token, đang khởi động lại...':'Đã kết nối @'+r.username+', đang khởi động lại...','success');setTimeout(()=>load(true),8000)});
+const tgAllow=(id,b)=>busy(b,async()=>{await api('/api/telegram/allow',{id});load(true)});
+async function tgRevoke(id){if(await confirmDlg('Gỡ quyền của ID '+id+'?','Người này sẽ không dùng được bot nữa.','Gỡ quyền',true)){try{await api('/api/telegram/revoke',{id});load(true)}catch(e){fail(e)}}}
+const saveSettings=b=>busy(b,async()=>{
+  await api('/api/settings',{download_dir:$('#setdir').value,cookies_file:$('#setcookie').value});draft={};
+  toast('Đã lưu, đang khởi động lại...','success');setTimeout(()=>load(true),8000)});
+
+async function load(force){try{S=await (await fetch('/api/state')).json();renderJobs();renderSettings(force)}catch(e){}}
 const q=new URLSearchParams(location.search).get('drive');
-if(q){toast({ok:'Đã kết nối Google Drive',denied:'Bạn đã từ chối cấp quyền',nocreds:'Chưa có credentials'}[q]||q);history.replaceState(null,'','/')}
-load();setInterval(load,1200);
+if(q){toast({ok:'Đã kết nối Google Drive',denied:'Bạn đã từ chối cấp quyền',nocreds:'Chưa có credentials'}[q]||q,q==='ok'?'success':'error');history.replaceState(null,'','/#/settings/drive')}
+route();load();setInterval(load,1200);
 </script>
 </body>
 </html>
