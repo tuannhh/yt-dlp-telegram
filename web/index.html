@@ -113,6 +113,8 @@ function renderJobs(){
     const busy=['queued','expanding','downloading','processing','uploading'].includes(j.status);
     const acts=[];
     if(j.status==='done'&&j.file){
+      acts.push(`<button onclick="act('${j.id}','open')">▶ Mở file</button>`);
+      acts.push(`<button onclick="act('${j.id}','reveal')">📂 Mở vị trí file</button>`);
       acts.push(`<a class="btn" href="/files/${j.id}/${encodeURIComponent(j.file)}">⬇ Tải về trình duyệt</a>`);
       acts.push(`<button onclick="copy(${esc(JSON.stringify(S.dir+'\\'+j.id+'\\'+j.file))})">Sao chép đường dẫn</button>`);
       if(j.drive_link)acts.push(`<a class="btn" href="${esc(j.drive_link)}" target="_blank">Mở link Drive</a><button onclick="copy('${esc(j.drive_link)}')">Sao chép link Drive</button>`);

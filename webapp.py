@@ -159,6 +159,87 @@ def do_upload(j):
     save_history()
 
 
+MEDIA_EXT = {".mp4", ".mkv", ".webm", ".mov", ".m4v", ".mp3", ".m4a", ".opus", ".ogg", ".wav", ".flac", ".aac"}
+
+
+def _launch_explorer(args: str):
+    """Chay explorer.exe tren man hinh nguoi dung dang dang nhap.
+    Dich vu chay bang SYSTEM (session 0) nen phai tao tien trinh trong session cua nguoi dung."""
+    import ctypes
+    from ctypes import wintypes as wt
+
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    sess = wt.DWORD()
+    k32.ProcessIdToSessionId(os.getpid(), ctypes.byref(sess))
+    cmd = f'explorer.exe {args}'
+    if sess.value != 0:  # chay trong phien nguoi dung (vd. chay tay)
+        import subprocess
+        subprocess.Popen(cmd)
+        return
+
+    wts = ctypes.WinDLL("wtsapi32", use_last_error=True)
+    adv = ctypes.WinDLL("advapi32", use_last_error=True)
+    uenv = ctypes.WinDLL("userenv", use_last_error=True)
+    k32.WTSGetActiveConsoleSessionId.restype = wt.DWORD
+    sid = k32.WTSGetActiveConsoleSessionId()
+    if sid == 0xFFFFFFFF:
+        raise RuntimeError("Chua co ai dang nhap Windows tren may nay")
+
+    class STARTUPINFO(ctypes.Structure):
+        _fields_ = [("cb", wt.DWORD), ("lpReserved", wt.LPWSTR), ("lpDesktop", wt.LPWSTR),
+                    ("lpTitle", wt.LPWSTR), ("dwX", wt.DWORD), ("dwY", wt.DWORD),
+                    ("dwXSize", wt.DWORD), ("dwYSize", wt.DWORD), ("dwXCountChars", wt.DWORD),
+                    ("dwYCountChars", wt.DWORD), ("dwFillAttribute", wt.DWORD), ("dwFlags", wt.DWORD),
+                    ("wShowWindow", wt.WORD), ("cbReserved2", wt.WORD), ("lpReserved2", ctypes.c_void_p),
+                    ("hStdInput", wt.HANDLE), ("hStdOutput", wt.HANDLE), ("hStdError", wt.HANDLE)]
+
+    class PROCESS_INFORMATION(ctypes.Structure):
+        _fields_ = [("hProcess", wt.HANDLE), ("hThread", wt.HANDLE),
+                    ("dwProcessId", wt.DWORD), ("dwThreadId", wt.DWORD)]
+
+    wts.WTSQueryUserToken.argtypes = [wt.ULONG, ctypes.POINTER(wt.HANDLE)]
+    uenv.CreateEnvironmentBlock.argtypes = [ctypes.POINTER(ctypes.c_void_p), wt.HANDLE, wt.BOOL]
+    uenv.DestroyEnvironmentBlock.argtypes = [ctypes.c_void_p]
+    adv.CreateProcessAsUserW.argtypes = [
+        wt.HANDLE, wt.LPCWSTR, wt.LPWSTR, ctypes.c_void_p, ctypes.c_void_p, wt.BOOL, wt.DWORD,
+        ctypes.c_void_p, wt.LPCWSTR, ctypes.POINTER(STARTUPINFO), ctypes.POINTER(PROCESS_INFORMATION)]
+    k32.CloseHandle.argtypes = [wt.HANDLE]
+
+    tok = wt.HANDLE()
+    if not wts.WTSQueryUserToken(sid, ctypes.byref(tok)):
+        raise ctypes.WinError(ctypes.get_last_error())
+    env = ctypes.c_void_p()
+    have_env = bool(uenv.CreateEnvironmentBlock(ctypes.byref(env), tok, False))
+    try:
+        si = STARTUPINFO()
+        si.cb = ctypes.sizeof(si)
+        si.lpDesktop = "winsta0\\default"
+        pi = PROCESS_INFORMATION()
+        buf = ctypes.create_unicode_buffer(cmd)
+        ok = adv.CreateProcessAsUserW(tok, None, buf, None, None, False, 0x400,
+                                      env if have_env else None, None, ctypes.byref(si), ctypes.byref(pi))
+        if not ok:
+            raise ctypes.WinError(ctypes.get_last_error())
+        k32.CloseHandle(pi.hProcess)
+        k32.CloseHandle(pi.hThread)
+    finally:
+        if have_env:
+            uenv.DestroyEnvironmentBlock(env)
+        k32.CloseHandle(tok)
+
+
+def open_job_file(j, reveal: bool):
+    path = (OUT / j["id"] / j["file"]).resolve()
+    if OUT.resolve() not in path.parents or not path.is_file():
+        raise RuntimeError("Khong thay file tren may (co the da bi xoa)")
+    if reveal:
+        _launch_explorer(f'/select,"{path}"')
+    elif path.suffix.lower() in MEDIA_EXT:
+        _launch_explorer(f'"{path}"')
+    else:
+        raise RuntimeError("Chi mo duoc file video/audio, hay dung 'Mo vi tri file'")
+
+
 def public_job(j):
     return {k: v for k, v in j.items()}
 
@@ -305,12 +386,20 @@ class H(BaseHTTPRequestHandler):
                     ids.append(j["id"])
                 save_history()
                 return self._send(200, {"ids": ids})
-            m = re.fullmatch(r"/api/job/([0-9a-f]{8})/(drive|delete)", p)
+            m = re.fullmatch(r"/api/job/([0-9a-f]{8})/(drive|delete|open|reveal)", p)
             if m:
                 j = JOBS.get(m.group(1))
                 if not j:
                     return self._send(404, {"error": "Khong co tac vu"})
-                if m.group(2) == "drive":
+                if m.group(2) in ("open", "reveal"):
+                    if not j.get("file"):
+                        return self._send(400, {"error": "Chua co file"})
+                    try:
+                        open_job_file(j, m.group(2) == "reveal")
+                    except Exception as e:
+                        log.exception("Loi mo file")
+                        return self._send(400, {"error": str(e)[-200:]})
+                elif m.group(2) == "drive":
                     if not j.get("file"):
                         return self._send(400, {"error": "Chua co file"})
                     POOL.submit(do_upload, j)
