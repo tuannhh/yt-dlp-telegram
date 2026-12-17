@@ -10,7 +10,20 @@ Cả hai chạy chung một tiến trình, tự chạy lúc **bật máy Windows
 ## Kiểu tải
 Video tốt nhất (gốc, ghép mp4) · 1080p / 720p (H.264) · MP3 320k · Audio gốc (m4a/opus, không nén lại).
 
-## Cài đặt (Windows)
+## Cài bằng file .exe (máy khác, không cần Python/git/ffmpeg)
+Chạy `XuongDownload-Setup-<ngày>.exe` (cần quyền Administrator). Bộ cài chép chương trình kèm ffmpeg và Node.js vào `Program Files\Xuong Download`, đăng ký tác vụ chạy lúc bật máy (tài khoản SYSTEM, không cần đăng nhập) và mở http://localhost:4800 để nhập Telegram, Google Drive, thư mục lưu file.
+
+- Dữ liệu (token, lịch sử, log) nằm ở `C:\ProgramData\XuongDownload`, chỉ SYSTEM và Administrators đọc được. File tải về mặc định ở `C:\Users\Public\Videos\Xuong Download`.
+- yt-dlp tự kiểm tra bản mới khi khởi động (và có nút **Cập nhật yt-dlp** trong Thiết lập, lệnh `/update` trong bot).
+- Gỡ cài đặt: Settings, Apps, Xuong Download (dữ liệu trong ProgramData được giữ lại).
+
+Tự build bộ cài từ mã nguồn (cần Inno Setup 6, `.venv` đã cài đủ thư viện và `pyinstaller`, ffmpeg + ffprobe + node trong PATH):
+
+```powershell
+.\build_installer.ps1            # ra D:\yt-dlp-build\installer\XuongDownload-Setup-<ngày>.exe
+```
+
+## Cài đặt từ mã nguồn (Windows)
 Cần Python 3, git, ffmpeg, Node.js.
 
 ```powershell

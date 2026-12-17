@@ -21,14 +21,19 @@ from telegram.ext import (Application, CallbackQueryHandler, CommandHandler,
 import yt_dlp
 
 import drive_upload
-from paths import APP as BASE, DATA, ENV_FILE
+import updater
+from paths import APP as BASE, DATA, ENV_FILE, FROZEN
 
 load_dotenv(ENV_FILE)
 
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 ALLOWED = {int(x) for x in re.findall(r"\d+", os.getenv("ALLOWED_USER_IDS", ""))}
 DENIED: dict[int, dict] = {}        # nguoi la vua nhan bot (de web cho phep bang 1 cu click)
-DOWNLOAD_DIR = Path(os.getenv("DOWNLOAD_DIR") or (r"D:\yt-dlp-downloads" if Path("D:/").exists() else DATA / "downloads"))
+if FROZEN:  # ban .exe chay bang SYSTEM: Public\Videos moi nguoi dung may deu mo duoc
+    _default_dl = Path(os.environ.get("PUBLIC", r"C:\Users\Public")) / "Videos" / "Xuong Download"
+else:
+    _default_dl = Path(r"D:\yt-dlp-downloads") if Path("D:/").exists() else DATA / "downloads"
+DOWNLOAD_DIR = Path(os.getenv("DOWNLOAD_DIR") or _default_dl)
 API_BASE = os.getenv("TELEGRAM_API_BASE", "").strip()  # vd http://localhost:8081 (Bot API server local)
 MAX_MB = int(os.getenv("MAX_UPLOAD_MB", "1990" if API_BASE else "49"))
 COOKIES = os.getenv("COOKIES_FILE", "").strip()
@@ -233,13 +238,13 @@ async def cmd_update(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if not allowed(update):
         return await deny(update)
     msg = await update.message.reply_text("Dang cap nhat yt-dlp ...")
-    repo = BASE / "yt-dlp"
-    r = await asyncio.to_thread(subprocess.run, ["git", "-C", str(repo), "pull", "--ff-only"],
-                                capture_output=True, text=True)
-    await msg.edit_text(("OK: " if r.returncode == 0 else "Loi: ") + (r.stdout + r.stderr).strip()[-500:]
-                        + "\nBot se khoi dong lai de ap dung.")
-    if r.returncode == 0 and "Already up to date" not in r.stdout:
-        os._exit(3)  # run_bot.ps1 se tu chay lai
+    try:
+        changed, text = await asyncio.to_thread(updater.update)
+    except Exception as e:
+        return await msg.edit_text("Loi: " + str(e)[-500:])
+    await msg.edit_text("OK: " + text + ("\nBot se khoi dong lai de ap dung." if changed else ""))
+    if changed:
+        os._exit(3)  # run_bot.ps1 / app.py se tu chay lai
 
 
 async def show_playlist(msg, url: str, info: dict):

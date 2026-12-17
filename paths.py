@@ -1,19 +1,55 @@
 """Duong dan chung + doc/ghi file cau hinh .env.
 
-- APP/RES: thu muc chua ma nguon.
-- DATA: thu muc ghi du lieu (.env, token Drive, lich su). Mac dinh = thu muc ma nguon; doi bang bien XD_DATA.
+- FROZEN: dang chay tu ban .exe (PyInstaller).
+- APP: thu muc chua ma nguon (hoac thu muc cai dat khi la .exe).
+- RES: thu muc chua tai nguyen di kem (web/...); khi la .exe nam trong _internal.
+- DATA: thu muc ghi du lieu (.env, token Drive, lich su, log). Mac dinh = thu muc ma nguon;
+  ban .exe dung %ProgramData%\\XuongDownload; doi bang bien XD_DATA.
 """
 import os
 import sys
 from pathlib import Path
 
-APP = RES = Path(__file__).resolve().parent
-DATA = Path(os.environ.get("XD_DATA") or APP)
+FROZEN = bool(getattr(sys, "frozen", False))
+if FROZEN:
+    APP = Path(sys.executable).resolve().parent
+    RES = Path(getattr(sys, "_MEIPASS", APP))
+    _default_data = Path(os.environ.get("PROGRAMDATA", r"C:\ProgramData")) / "XuongDownload"
+    # ffmpeg, ffprobe, node di kem ban cai: dua vao PATH de yt-dlp tu tim
+    os.environ["PATH"] = str(APP / "bin") + os.pathsep + os.environ.get("PATH", "")
+else:
+    APP = RES = Path(__file__).resolve().parent
+    _default_data = APP
+DATA = Path(os.environ.get("XD_DATA") or _default_data)
 try:
     (DATA / "logs").mkdir(parents=True, exist_ok=True)
 except OSError:
     pass
 ENV_FILE = DATA / ".env"
+YTDLP_ZIP = DATA / "yt-dlp-update.zip"  # ban yt-dlp moi hon ban dong goi (chi dung cho .exe)
+
+
+def _use_ytdlp_override():
+    """Ban .exe: neu da tai yt-dlp moi vao YTDLP_ZIP thi uu tien no thay cho ban dong goi san."""
+    import importlib.machinery
+    import zipfile
+    try:
+        with zipfile.ZipFile(YTDLP_ZIP) as z:
+            z.getinfo("yt_dlp/version.py")
+    except Exception:
+        return
+
+    class _Override:
+        def find_spec(self, name, path=None, target=None):
+            if name == "yt_dlp" or name.startswith("yt_dlp."):
+                return importlib.machinery.PathFinder.find_spec(name, [str(YTDLP_ZIP)] if path is None else path)
+            return None
+
+    sys.meta_path.insert(0, _Override())
+
+
+if FROZEN:
+    _use_ytdlp_override()
 
 
 def read_env() -> dict:

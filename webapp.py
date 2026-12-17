@@ -15,6 +15,7 @@ from urllib.parse import parse_qs, quote, unquote, urlparse
 
 import bot
 import drive_upload
+import updater
 from paths import DATA, RES, read_env, set_env
 
 log = logging.getLogger("web")
@@ -462,6 +463,15 @@ class H(BaseHTTPRequestHandler):
                 set_env(upd)
                 self._send(200, {"ok": True})
                 return restart_soon()
+            if p == "/api/ytdlp/update":
+                try:
+                    changed, text = updater.update()
+                except Exception as e:
+                    return self._send(400, {"error": "Khong cap nhat duoc: " + str(e)[-200:]})
+                self._send(200, {"ok": True, "changed": changed, "message": text})
+                if changed:
+                    restart_soon()
+                return
             if p == "/api/restart":
                 self._send(200, {"ok": True})
                 threading.Timer(1.0, lambda: os._exit(3)).start()  # run_bot.ps1 tu chay lai

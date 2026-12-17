@@ -435,8 +435,8 @@ function setHtml(){
   }
   return fld('setdir','Thư mục lưu file',st.download_dir)
     +fld('setcookie','File cookies.txt (tùy chọn)',st.cookies_file,{ph:'C:\\...\\cookies.txt',help:'Dùng cho link cần đăng nhập (Instagram, Facebook riêng tư, Vimeo...).'})
-    +fld('ytv','Phiên bản yt-dlp',st.ytdlp,{ro:true})
-    +`<div class="formfoot"><button class="btn primary" onclick="saveSettings(this)">Lưu và khởi động lại</button></div>`;
+    +fld('ytv','Phiên bản yt-dlp',st.ytdlp,{ro:true,help:'Trang video hay đổi nên yt-dlp cần cập nhật thường xuyên (bản cài đặt .exe tự kiểm tra mỗi lần khởi động).'})
+    +`<div class="formfoot"><button class="btn neutral" onclick="updYtdlp(this)">Cập nhật yt-dlp</button><button class="btn primary" onclick="saveSettings(this)">Lưu và khởi động lại</button></div>`;
 }
 function renderSettings(force){
   if(!S||route.p!=='settings')return;
@@ -458,6 +458,8 @@ const tgToken=(b,remove)=>busy(b,async()=>{
   toast(remove?'Đã gỡ token, đang khởi động lại...':'Đã kết nối @'+r.username+', đang khởi động lại...','success');setTimeout(()=>load(true),8000)});
 const tgAllow=(id,b)=>busy(b,async()=>{await api('/api/telegram/allow',{id});load(true)});
 async function tgRevoke(id){if(await confirmDlg('Gỡ quyền của ID '+id+'?','Người này sẽ không dùng được bot nữa.','Gỡ quyền',true)){try{await api('/api/telegram/revoke',{id});load(true)}catch(e){fail(e)}}}
+const updYtdlp=b=>busy(b,async()=>{const r=await api('/api/ytdlp/update');
+  toast(r.changed?r.message+'. Đang khởi động lại...':r.message,'success');if(r.changed)setTimeout(()=>load(true),8000)});
 const saveSettings=b=>busy(b,async()=>{
   await api('/api/settings',{download_dir:$('#setdir').value,cookies_file:$('#setcookie').value});draft={};
   toast('Đã lưu, đang khởi động lại...','success');setTimeout(()=>load(true),8000)});
