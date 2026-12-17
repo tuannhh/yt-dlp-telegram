@@ -35,7 +35,7 @@ def update() -> tuple[bool, str]:
             raise RuntimeError(out)
         return "Already up to date" not in r.stdout, out
     tmp = YTDLP_ZIP.with_suffix(".tmp")
-    req = urllib.request.Request(URL, headers={"User-Agent": "XuongDownload"})
+    req = urllib.request.Request(URL, headers={"User-Agent": "MISADownloadTool"})
     with urllib.request.urlopen(req, timeout=60) as r, open(tmp, "wb") as f:
         f.write(r.read())
     try:

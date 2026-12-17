@@ -1,4 +1,4 @@
-"""Xuong Download - trang web cuc bo (http://localhost:4800) de tai video/audio bang yt-dlp."""
+"""MISA Download Tool - trang web cuc bo (http://localhost:4800) de tai video/audio bang yt-dlp."""
 import json
 import logging
 import mimetypes
@@ -261,7 +261,7 @@ def state():
 
 
 class H(BaseHTTPRequestHandler):
-    server_version = "XuongDownload"
+    server_version = "MISADownloadTool"
 
     def log_message(self, fmt, *a):
         pass
@@ -328,7 +328,8 @@ class H(BaseHTTPRequestHandler):
         """Tai nguyen MISA Design System (token, font Inter, icon) trong web/mds."""
         base = (RES / "web" / "mds").resolve()
         f = (base / unquote(rel)).resolve()
-        ctype = {".css": "text/css; charset=utf-8", ".woff2": "font/woff2", ".svg": "image/svg+xml"}.get(f.suffix.lower())
+        ctype = {".css": "text/css; charset=utf-8", ".woff2": "font/woff2", ".svg": "image/svg+xml",
+                 ".png": "image/png"}.get(f.suffix.lower())
         if not ctype or base not in f.parents or not f.is_file():
             return self._send(404, "Not found", "text/plain")
         self._send(200, f.read_bytes(), ctype, {"Cache-Control": "public, max-age=3600"})
@@ -492,5 +493,5 @@ def serve():
     load_history()
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), H)
     srv.daemon_threads = True
-    log.info("Xuong Download: http://localhost:%d", PORT)
+    log.info("MISA Download Tool: http://localhost:%d", PORT)
     srv.serve_forever()

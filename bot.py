@@ -30,7 +30,7 @@ TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 ALLOWED = {int(x) for x in re.findall(r"\d+", os.getenv("ALLOWED_USER_IDS", ""))}
 DENIED: dict[int, dict] = {}        # nguoi la vua nhan bot (de web cho phep bang 1 cu click)
 if FROZEN:  # ban .exe chay bang SYSTEM: Public\Videos moi nguoi dung may deu mo duoc
-    _default_dl = Path(os.environ.get("PUBLIC", r"C:\Users\Public")) / "Videos" / "Xuong Download"
+    _default_dl = Path(os.environ.get("PUBLIC", r"C:\Users\Public")) / "Videos" / "MISA Download Tool"
 else:
     _default_dl = Path(r"D:\yt-dlp-downloads") if Path("D:/").exists() else DATA / "downloads"
 DOWNLOAD_DIR = Path(os.getenv("DOWNLOAD_DIR") or _default_dl)
@@ -213,7 +213,7 @@ async def deny(update: Update):
     if not ALLOWED:
         await update.effective_message.reply_text(
             f"Bot chua duoc cau hinh nguoi dung. ID Telegram cua ban la: {u.id}\n"
-            "Mo Xuong Download tren may tinh (http://localhost:4800), muc Telegram, bam \"Cho phep\" ben canh ID cua ban.")
+            "Mo MISA Download Tool tren may tinh (http://localhost:4800), muc Telegram, bam \"Cho phep\" ben canh ID cua ban.")
     else:
         log.warning("Tu choi user %s", u.id)
         await update.effective_message.reply_text("Ban khong co quyen dung bot nay.")
@@ -269,7 +269,7 @@ async def show_playlist(msg, url: str, info: dict):
 async def cmd_restart(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if not allowed(update):
         return await deny(update)
-    await update.message.reply_text("Đang khởi động lại bot + Xưởng Download (khoảng 20 giây) ...")
+    await update.message.reply_text("Đang khởi động lại bot + MISA Download Tool (khoảng 20 giây) ...")
     await asyncio.sleep(1)
     os._exit(3)  # run_bot.ps1 tu chay lai
 

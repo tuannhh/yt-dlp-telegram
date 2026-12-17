@@ -2,13 +2,13 @@
 param(
     [Parameter(Mandatory)][string]$Exe,
     [switch]$Remove,
-    [string]$Name = 'XuongDownload'
+    [string]$Name = 'MISADownloadTool'
 )
 $ErrorActionPreference = 'Continue'
 function Stop-App {
     Stop-ScheduledTask -TaskName $Name -ErrorAction SilentlyContinue
     # Dung ca tien trinh giam sat lan tien trinh con cua ban .exe
-    Get-CimInstance Win32_Process -Filter "Name='XuongDownload.exe'" | Where-Object { $_.ExecutablePath -eq $Exe } |
+    Get-CimInstance Win32_Process -Filter "Name='MISADownloadTool.exe'" | Where-Object { $_.ExecutablePath -eq $Exe } |
         ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 }
 Stop-App
@@ -24,5 +24,5 @@ $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoi
     -StartWhenAvailable -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) `
     -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
 Register-ScheduledTask -TaskName $Name -Action $action -Trigger $trigger -Principal $principal -Settings $settings `
-    -Description 'Xuong Download (web localhost:4800) + bot Telegram. Chay luc bat may, khong can dang nhap.' -Force | Out-Null
+    -Description 'MISA Download Tool (web localhost:4800) + bot Telegram. Chay luc bat may, khong can dang nhap.' -Force | Out-Null
 Start-ScheduledTask -TaskName $Name

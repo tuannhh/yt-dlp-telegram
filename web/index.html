@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tải xuống - Xưởng Download</title>
+<title>Tải xuống - MISA Download Tool</title>
+<link rel="icon" type="image/png" href="/mds/brand/favicon-32.png">
 <link rel="stylesheet" href="/mds/fonts/inter.css">
 <link rel="stylesheet" href="/mds/tokens.css">
 <style>
@@ -31,6 +32,7 @@
   .dots9{width:20px;height:20px;background:
     radial-gradient(circle,currentColor 1.6px,transparent 1.9px) 0 0/6.67px 6.67px;}
   .logo{width:32px;height:32px;border-radius:8px;background:#fff;color:var(--mds-brand-600);display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .applogo{height:28px;width:auto;border-radius:6px;display:block;flex:none}
   .avatar{width:32px;height:32px;border-radius:50%;background:#fff;color:var(--mds-brand-600);display:inline-flex;align-items:center;justify-content:center;flex:none}
   .body{flex:1;min-height:0;display:flex}
 
@@ -173,7 +175,6 @@
   .toast .ibtn{width:20px;height:20px;border-radius:4px}
   .switcher{position:fixed;z-index:1200;left:16px;top:52px;width:260px;padding:8px;background:var(--mds-bg);color:var(--mds-text);border-radius:var(--mds-radius-popup);box-shadow:var(--mds-shadow-md)}
   .switcher .it{display:flex;align-items:center;gap:12px;padding:8px;border-radius:8px;background:var(--mds-brand-50)}
-  .switcher .logo{background:var(--mds-brand-600);color:#fff}
   @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
 </head>
@@ -181,8 +182,8 @@
 <div class="app">
   <header class="hdr">
     <button class="hbtn" id="switchBtn" data-tip="Chuyển ứng dụng" aria-label="Chuyển ứng dụng"><span class="dots9"></span></button>
-    <span class="logo"><i class="i s20" style="--src:url(/mds/icons/download.svg)"></i></span>
-    <span class="name">Xưởng Download</span>
+    <img class="applogo" src="/mds/brand/misa-logo.png" alt="MISA" width="70" height="28">
+    <span class="name">Download Tool</span>
     <span class="grow"></span>
     <div class="cluster">
       <button class="hbtn" id="gearBtn" data-tip="Thiết lập" aria-label="Thiết lập"><i class="i s20" style="--src:url(/mds/icons/settings.svg)"></i></button>
@@ -312,7 +313,7 @@ function route(){
   const t=['drive','telegram','general'].includes(tab)?tab:'drive';
   $('#vDownload').hidden=p!=='download';$('#vSettings').hidden=p!=='settings';
   document.querySelectorAll('[data-nav]').forEach(a=>{a.classList.toggle('on',a.dataset.nav===p);p===a.dataset.nav?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
-  const title=p==='settings'?'Thiết lập':'Tải xuống';$('#pageTitle').textContent=title;document.title=title+' - Xưởng Download';
+  const title=p==='settings'?'Thiết lập':'Tải xuống';$('#pageTitle').textContent=title;document.title=title+' - MISA Download Tool';
   document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
   route.p=p;route.t=t;lastSet='';renderSettings(true);
 }
@@ -329,7 +330,7 @@ try{setSide(!!localStorage.getItem('mds-sidebar-sm'))}catch(e){}
 /* ── App switcher 9 chấm */
 $('#switchBtn').onclick=e=>{e.stopPropagation();const old=$('#switch');if(old)return old.remove();
   const d=document.createElement('div');d.id='switch';d.className='switcher';
-  d.innerHTML=`<div class="mute sm12" style="padding:4px 8px">Ứng dụng</div><div class="it"><span class="logo">${ic('download','s20')}</span><div><b>Xưởng Download</b><div class="mute sm12">Đang mở</div></div></div>`;
+  d.innerHTML=`<div class="mute sm12" style="padding:4px 8px">Ứng dụng</div><div class="it"><img class="applogo" src="/mds/brand/icon-256.png" alt="" width="32" height="32" style="height:32px;border-radius:8px"><div><b>MISA Download Tool</b><div class="mute sm12">Đang mở</div></div></div>`;
   document.body.appendChild(d)};
 document.addEventListener('mousedown',e=>{const s=$('#switch');if(s&&!s.contains(e.target)&&!e.target.closest('#switchBtn'))s.remove()});
 

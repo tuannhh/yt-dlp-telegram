@@ -1,6 +1,6 @@
 """Google Drive (scope drive.file): dang nhap, upload, tra ve link chia se, don file cu.
 
-Dang nhap qua trang web Xuong Download (muc Google Drive) hoac `python drive_auth.py`.
+Dang nhap qua trang web MISA Download Tool (muc Google Drive) hoac `python drive_auth.py`.
 """
 import datetime as dt
 import json

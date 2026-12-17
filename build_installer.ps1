@@ -1,4 +1,4 @@
-# Dong goi Xuong Download thanh bo cai dat .exe (PyInstaller + Inno Setup).
+# Dong goi MISA Download Tool thanh bo cai dat .exe (PyInstaller + Inno Setup).
 # Can: .venv da cai du thu vien + pyinstaller, Inno Setup 6, ffmpeg/ffprobe/node (tu PATH hoac tham so).
 param(
     [string]$Work = 'D:\yt-dlp-build',          # thu muc ghi file build (nen o ngoai thu muc dong bo Drive)
@@ -23,7 +23,7 @@ if ($t) { $extra = @('--add-binary', "$($t.FullName);.") }
 
 Write-Host '== PyInstaller'
 Push-Location $root
-& $py -m PyInstaller --noconfirm --clean --noconsole --name XuongDownload `
+& $py -m PyInstaller --noconfirm --clean --noconsole --name MISADownloadTool --icon "$root\installer\app.ico" `
     --distpath $dist --workpath "$Work\work" --specpath $Work `
     --add-data "$root\web;web" @extra `
     --collect-all yt_dlp --collect-all yt_dlp_ejs --collect-all curl_cffi --collect-all certifi `
@@ -36,11 +36,11 @@ Pop-Location
 
 Write-Host '== Gop file cai dat'
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
-Copy-Item "$dist\XuongDownload" $stage -Recurse
+Copy-Item "$dist\MISADownloadTool" $stage -Recurse
 New-Item -ItemType Directory "$stage\bin" | Out-Null
 Copy-Item $ffmpeg, $ffprobe, $node "$stage\bin"
 
 Write-Host '== Inno Setup'
-& $iscc "/DSrc=$stage" "/DAppVer=$Ver" "/DOut=$out" "$root\installer\XuongDownload.iss"
+& $iscc "/DSrc=$stage" "/DAppVer=$Ver" "/DOut=$out" "$root\installer\MISADownloadTool.iss"
 if ($LASTEXITCODE -ne 0) { throw 'Inno Setup loi' }
-Write-Host "Xong: $out\XuongDownload-Setup-$Ver.exe"
+Write-Host "Xong: $out\MISADownloadTool-Setup-$Ver.exe"

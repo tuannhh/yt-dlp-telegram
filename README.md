@@ -1,8 +1,8 @@
-# Xưởng Download + bot Telegram (yt-dlp)
+# MISA Download Tool + bot Telegram (yt-dlp)
 
 Tải video chất lượng cao nhất và audio từ YouTube (kể cả playlist), Facebook, TikTok, Instagram, Vimeo, X... bằng [yt-dlp](https://github.com/yt-dlp/yt-dlp), qua hai cửa:
 
-- **Xưởng Download**: trang web cục bộ `http://localhost:4800` (dán nhiều link, theo dõi tiến độ, tải file về, đưa lên Google Drive).
+- **MISA Download Tool**: trang web cục bộ `http://localhost:4800` (dán nhiều link, theo dõi tiến độ, tải file về, đưa lên Google Drive).
 - **Bot Telegram**: gửi link, chọn kiểu tải, nhận file. File lớn hơn 49 MB tự lên Google Drive và bot gửi link.
 
 Cả hai chạy chung một tiến trình, tự chạy lúc **bật máy Windows** (tài khoản SYSTEM, không cần đăng nhập).
@@ -11,16 +11,16 @@ Cả hai chạy chung một tiến trình, tự chạy lúc **bật máy Windows
 Video tốt nhất (gốc, ghép mp4) · 1080p / 720p (H.264) · MP3 320k · Audio gốc (m4a/opus, không nén lại).
 
 ## Cài bằng file .exe (máy khác, không cần Python/git/ffmpeg)
-Chạy `XuongDownload-Setup-<ngày>.exe` (cần quyền Administrator). Bộ cài chép chương trình kèm ffmpeg và Node.js vào `Program Files\Xuong Download`, đăng ký tác vụ chạy lúc bật máy (tài khoản SYSTEM, không cần đăng nhập) và mở http://localhost:4800 để nhập Telegram, Google Drive, thư mục lưu file.
+Chạy `MISADownloadTool-Setup-<ngày>.exe` (cần quyền Administrator). Bộ cài chép chương trình kèm ffmpeg và Node.js vào `Program Files\MISA Download Tool`, đăng ký tác vụ chạy lúc bật máy (tài khoản SYSTEM, không cần đăng nhập) và mở http://localhost:4800 để nhập Telegram, Google Drive, thư mục lưu file.
 
-- Dữ liệu (token, lịch sử, log) nằm ở `C:\ProgramData\XuongDownload`, chỉ SYSTEM và Administrators đọc được. File tải về mặc định ở `C:\Users\Public\Videos\Xuong Download`.
+- Dữ liệu (token, lịch sử, log) nằm ở `C:\ProgramData\MISADownloadTool`, chỉ SYSTEM và Administrators đọc được. File tải về mặc định ở `C:\Users\Public\Videos\MISA Download Tool`.
 - yt-dlp tự kiểm tra bản mới khi khởi động (và có nút **Cập nhật yt-dlp** trong Thiết lập, lệnh `/update` trong bot).
-- Gỡ cài đặt: Settings, Apps, Xuong Download (dữ liệu trong ProgramData được giữ lại).
+- Gỡ cài đặt: Settings, Apps, MISA Download Tool (dữ liệu trong ProgramData được giữ lại).
 
 Tự build bộ cài từ mã nguồn (cần Inno Setup 6, `.venv` đã cài đủ thư viện và `pyinstaller`, ffmpeg + ffprobe + node trong PATH):
 
 ```powershell
-.\build_installer.ps1            # ra D:\yt-dlp-build\installer\XuongDownload-Setup-<ngày>.exe
+.\build_installer.ps1            # ra D:\yt-dlp-build\installer\MISADownloadTool-Setup-<ngày>.exe
 ```
 
 ## Cài đặt từ mã nguồn (Windows)
@@ -33,7 +33,7 @@ python -m venv .venv
 .\install_autostart.ps1     # tác vụ chạy lúc bật máy (xin quyền Administrator)
 ```
 
-Mở `Mo Xuong Download.cmd` (hoặc vào http://localhost:4800) rồi nhập cấu hình ngay trên trang:
+Mở `Mo MISA Download Tool.cmd` (hoặc vào http://localhost:4800) rồi nhập cấu hình ngay trên trang:
 - **Telegram**: dán token từ @BotFather, bấm Kết nối bot. Nhắn `/start` cho bot, người nhắn hiện trong trang để bấm **Cho phép**.
 - **Google Drive**: làm theo hướng dẫn trong khung Google Drive (chọn file OAuth client JSON, đăng nhập Google).
 - **Cài đặt**: thư mục lưu file, file cookies.txt.

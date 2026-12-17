@@ -5,7 +5,7 @@ if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdenti
     exit
 }
 $root = Split-Path -Parent $PSCommandPath
-$name = 'XuongDownload'
+$name = 'MISADownloadTool'
 # Go tac vu cu (chay khi dang nhap) de khong chay trung 2 bot
 foreach ($old in 'YtDlpTelegramBot') {
     if (Get-ScheduledTask -TaskName $old -ErrorAction SilentlyContinue) {
@@ -26,7 +26,7 @@ $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoi
     -StartWhenAvailable -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) `
     -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
 Register-ScheduledTask -TaskName $name -Action $action -Trigger $trigger -Principal $principal -Settings $settings `
-    -Description 'Xuong Download (web localhost:4800) + bot Telegram yt-dlp. Chay luc bat may, khong can dang nhap.' -Force | Out-Null
+    -Description 'MISA Download Tool (web localhost:4800) + bot Telegram yt-dlp. Chay luc bat may, khong can dang nhap.' -Force | Out-Null
 Start-ScheduledTask -TaskName $name
 Write-Host "Da dang ky tac vu '$name' (chay luc bat may, tai khoan SYSTEM) va khoi dong ngay."
 Start-Sleep 5
