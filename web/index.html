@@ -32,7 +32,13 @@
   .dots9{width:20px;height:20px;background:
     radial-gradient(circle,currentColor 1.6px,transparent 1.9px) 0 0/6.67px 6.67px;}
   .logo{width:32px;height:32px;border-radius:8px;background:#fff;color:var(--mds-brand-600);display:inline-flex;align-items:center;justify-content:center;flex:none}
-  .applogo{height:28px;width:auto;border-radius:6px;display:block;flex:none}
+  .applogo{height:40px;width:auto;border-radius:6px;display:block;flex:none}
+  .udot{display:none;position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:#F4511E;border:2px solid var(--mds-brand-600)}
+  .has-upd .udot{display:block}
+  .tab .udot{position:static;border-color:var(--mds-bg)}
+  .appbox{display:flex;gap:8px;margin:12px 0 4px}
+  .notes{white-space:pre-wrap;word-break:break-word;max-height:140px;overflow:auto}
+  .spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--mds-brand-600);border-right-color:transparent;animation:spin .7s linear infinite;flex:none}
   .avatar{width:32px;height:32px;border-radius:50%;background:#fff;color:var(--mds-brand-600);display:inline-flex;align-items:center;justify-content:center;flex:none}
   .body{flex:1;min-height:0;display:flex}
 
@@ -182,11 +188,11 @@
 <div class="app">
   <header class="hdr">
     <button class="hbtn" id="switchBtn" data-tip="Chuyển ứng dụng" aria-label="Chuyển ứng dụng"><span class="dots9"></span></button>
-    <img class="applogo" src="/mds/brand/misa-logo.png" alt="MISA" width="70" height="28">
+    <img class="applogo" src="/mds/brand/misa-logo.png" alt="MISA - Tin cậy, Tiện ích, Tận tình" width="99" height="40">
     <span class="name">Download Tool</span>
     <span class="grow"></span>
     <div class="cluster">
-      <button class="hbtn" id="gearBtn" data-tip="Thiết lập" aria-label="Thiết lập"><i class="i s20" style="--src:url(/mds/icons/settings.svg)"></i></button>
+      <button class="hbtn" id="gearBtn" data-tip="Thiết lập" aria-label="Thiết lập" style="position:relative"><i class="i s20" style="--src:url(/mds/icons/settings.svg)"></i><span class="udot" aria-hidden="true"></span></button>
       <span class="avatar" data-tip="Người dùng máy này"><i class="i" style="--src:url(/mds/icons/user.svg)"></i></span>
     </div>
   </header>
@@ -239,7 +245,7 @@
             <div class="tabs" role="tablist" id="tabs">
               <button class="tab" role="tab" data-tab="drive"><i class="i" style="--src:url(/mds/icons/cloud-upload.svg)"></i>Google Drive</button>
               <button class="tab" role="tab" data-tab="telegram"><i class="i" style="--src:url(/mds/icons/send.svg)"></i>Telegram</button>
-              <button class="tab" role="tab" data-tab="general"><i class="i" style="--src:url(/mds/icons/settings.svg)"></i>Cài đặt chung</button>
+              <button class="tab" role="tab" data-tab="general"><i class="i" style="--src:url(/mds/icons/settings.svg)"></i>Cài đặt chung<span class="udot" aria-hidden="true"></span></button>
             </div>
             <div class="card-b" id="settingsBody"></div>
           </section>
@@ -434,14 +440,23 @@ function setHtml(){
       ${fld('tgtoken','Token bot',"",{type:'password',ph:'123456789:AA...'})}
       <div class="formfoot"><button class="btn primary" onclick="tgToken(this)">Kết nối bot</button></div>`;
   }
-  return fld('setdir','Thư mục lưu file',st.download_dir)
+  const A=S.app,u=AU;
+  const utag=!u?'<span class="tag">Chưa kiểm tra</span>':u.error?'<span class="tag warning">Không kiểm tra được</span>':u.newer?`<span class="tag brand">Có bản mới ${esc(u.latest)}</span>`:'<span class="tag success">Đang dùng bản mới nhất</span>';
+  const appSec=`<div class="sec" style="margin-top:0">Ứng dụng</div>
+    <div class="status">${utag}<span class="mute">Phiên bản đang dùng: <b>${esc(A.version)}</b></span></div>
+    ${u&&u.error?`<div class="mute sm12">${esc(u.error)}</div>`:''}
+    ${u&&u.newer&&u.notes?`<div class="hint">${ic('info-circle','s20')}<div class="notes">${esc(u.notes)}</div></div>`:''}
+    ${u&&u.newer&&!A.frozen?'<div class="mute sm12">Đang chạy từ mã nguồn: cập nhật bằng <code>git pull</code>.</div>':''}
+    <div class="appbox"><button class="btn neutral" onclick="chkApp(this)">Kiểm tra cập nhật</button>${u&&u.newer&&A.frozen?`<button class="btn primary" onclick="updApp(this)">Cập nhật lên ${esc(u.latest)}</button>`:''}</div>
+    <div class="sec">Tải xuống</div>`;
+  return appSec+fld('setdir','Thư mục lưu file',st.download_dir)
     +fld('setcookie','File cookies.txt (tùy chọn)',st.cookies_file,{ph:'C:\\...\\cookies.txt',help:'Dùng cho link cần đăng nhập (Instagram, Facebook riêng tư, Vimeo...).'})
     +fld('ytv','Phiên bản yt-dlp',st.ytdlp,{ro:true,help:'Trang video hay đổi nên yt-dlp cần cập nhật thường xuyên (bản cài đặt .exe tự kiểm tra mỗi lần khởi động).'})
     +`<div class="formfoot"><button class="btn neutral" onclick="updYtdlp(this)">Cập nhật yt-dlp</button><button class="btn primary" onclick="saveSettings(this)">Lưu và khởi động lại</button></div>`;
 }
 function renderSettings(force){
   if(!S||route.p!=='settings')return;
-  const sig=JSON.stringify([route.t,S.drive,S.telegram,S.settings]);
+  const sig=JSON.stringify([route.t,S.drive,S.telegram,S.settings,S.app,AU]);
   const ae=document.activeElement,typing=ae&&$('#settingsBody').contains(ae)&&/INPUT|TEXTAREA/.test(ae.tagName);
   if(!force&&(sig===lastSet||typing))return;
   lastSet=sig;$('#settingsBody').innerHTML=setHtml();
@@ -461,6 +476,28 @@ const tgAllow=(id,b)=>busy(b,async()=>{await api('/api/telegram/allow',{id});loa
 async function tgRevoke(id){if(await confirmDlg('Gỡ quyền của ID '+id+'?','Người này sẽ không dùng được bot nữa.','Gỡ quyền',true)){try{await api('/api/telegram/revoke',{id});load(true)}catch(e){fail(e)}}}
 const updYtdlp=b=>busy(b,async()=>{const r=await api('/api/ytdlp/update');
   toast(r.changed?r.message+'. Đang khởi động lại...':r.message,'success');if(r.changed)setTimeout(()=>load(true),8000)});
+let AU=null,auToasted='';
+const updDot=()=>document.body.classList.toggle('has-upd',!!(AU&&AU.newer));
+async function checkApp(force,quiet){
+  try{AU=await api('/api/app/check',{force})}catch(e){if(!quiet)fail(e);return}
+  updDot();lastSet='';renderSettings(true);
+  if(AU.newer&&AU.latest!==auToasted){auToasted=AU.latest;toast('Có bản mới '+AU.latest+'. Vào Thiết lập, Cài đặt chung để cập nhật.','info')}
+  else if(force&&!quiet)toast(AU.error||(AU.newer?'Có bản mới '+AU.latest:'Đang dùng bản mới nhất ('+AU.current+')'),AU.error?'error':'success');
+}
+const chkApp=b=>busy(b,()=>checkApp(true));
+function updating(latest){
+  const ov=document.createElement('div');ov.className='overlay';
+  ov.innerHTML=`<div class="dlg" role="alertdialog" aria-modal="true"><h3>Đang cập nhật lên ${esc(latest)}</h3><div class="status" style="margin:0"><span class="spin"></span><span class="mute">Bộ cài đang chạy ngầm, ứng dụng sẽ khởi động lại. Trang tự tải lại khi xong (khoảng 1-2 phút), vui lòng không đóng.</span></div></div>`;
+  document.body.appendChild(ov);
+  const t0=Date.now(),iv=setInterval(async()=>{
+    try{const s=await (await fetch('/api/state',{cache:'no-store'})).json();if(s.app&&s.app.version===latest){clearInterval(iv);location.reload()}}catch(e){}
+    if(Date.now()-t0>600000){clearInterval(iv);ov.remove();toast('Chưa thấy bản mới sau 10 phút. Kiểm tra file C:\\ProgramData\\XuongDownload\\update\\setup.log','error')}},3000);
+}
+const updApp=b=>busy(b,async()=>{
+  const nb=S.jobs.filter(j=>BUSY.includes(j.status)).length;
+  if(!await confirmDlg('Cập nhật lên '+AU.latest+'?',(nb?nb+' mục đang tải sẽ bị dừng. ':'')+'Ứng dụng tải bộ cài mới, tự cài và khởi động lại. Cấu hình và lịch sử được giữ nguyên.','Cập nhật'))return;
+  toast('Đang tải bộ cài (khoảng 180 MB)...','info');
+  await api('/api/app/update');updating(AU.latest)});
 const saveSettings=b=>busy(b,async()=>{
   await api('/api/settings',{download_dir:$('#setdir').value,cookies_file:$('#setcookie').value});draft={};
   toast('Đã lưu, đang khởi động lại...','success');setTimeout(()=>load(true),8000)});
@@ -469,6 +506,7 @@ async function load(force){try{S=await (await fetch('/api/state')).json();render
 const q=new URLSearchParams(location.search).get('drive');
 if(q){toast({ok:'Đã kết nối Google Drive',denied:'Bạn đã từ chối cấp quyền',nocreds:'Chưa có credentials'}[q]||q,q==='ok'?'success':'error');history.replaceState(null,'','/#/settings/drive')}
 route();load();setInterval(load,1200);
+checkApp(false,true);setInterval(()=>checkApp(false,true),6*3600*1000);
 </script>
 </body>
 </html>

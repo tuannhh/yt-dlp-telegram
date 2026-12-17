@@ -13,14 +13,21 @@ Video tốt nhất (gốc, ghép mp4) · 1080p / 720p (H.264) · MP3 320k · Aud
 ## Cài bằng file .exe (máy khác, không cần Python/git/ffmpeg)
 Chạy `MISADownloadTool-Setup-<ngày>.exe` (cần quyền Administrator). Bộ cài chép chương trình kèm ffmpeg và Node.js vào `Program Files\MISA Download Tool`, đăng ký tác vụ chạy lúc bật máy (tài khoản SYSTEM, không cần đăng nhập) và mở http://localhost:4800 để nhập Telegram, Google Drive, thư mục lưu file.
 
-- Dữ liệu (token, lịch sử, log) nằm ở `C:\ProgramData\MISADownloadTool`, chỉ SYSTEM và Administrators đọc được. File tải về mặc định ở `C:\Users\Public\Videos\MISA Download Tool`.
+- Dữ liệu (token, lịch sử, log) nằm ở `C:\ProgramData\XuongDownload` (tên thư mục giữ từ bản đầu để không mất cấu hình), chỉ SYSTEM và Administrators đọc được. File tải về mặc định ở `C:\Users\Public\Videos\MISA Download Tool`.
 - yt-dlp tự kiểm tra bản mới khi khởi động (và có nút **Cập nhật yt-dlp** trong Thiết lập, lệnh `/update` trong bot).
+- Cập nhật ứng dụng: **Thiết lập, Cài đặt chung, Ứng dụng** so phiên bản đang dùng (file `VERSION`) với bản phát hành mới nhất trên GitHub Releases của kho này. Có bản mới thì hiện chấm báo ở bánh răng, bấm **Cập nhật**: ứng dụng tải bộ cài (kiểm tra SHA-256 nếu GitHub cung cấp), chạy ngầm, tự khởi động lại; cấu hình và lịch sử được giữ nguyên.
 - Gỡ cài đặt: Settings, Apps, MISA Download Tool (dữ liệu trong ProgramData được giữ lại).
 
 Tự build bộ cài từ mã nguồn (cần Inno Setup 6, `.venv` đã cài đủ thư viện và `pyinstaller`, ffmpeg + ffprobe + node trong PATH):
 
 ```powershell
 .\build_installer.ps1            # ra D:\yt-dlp-build\installer\MISADownloadTool-Setup-<ngày>.exe
+```
+
+Phát hành bản mới cho các máy tự cập nhật: build với số bản lớn hơn bản trước và thêm `-Release` (cần `gh auth login`). Lệnh tạo GitHub Release `v<số bản>` kèm file cài đặt; nhớ commit file `VERSION` đã được script ghi.
+
+```powershell
+.\build_installer.ps1 -Ver 2026.12.18 -Release
 ```
 
 ## Cài đặt từ mã nguồn (Windows)

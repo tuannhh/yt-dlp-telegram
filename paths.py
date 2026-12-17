@@ -26,6 +26,10 @@ try:
 except OSError:
     pass
 ENV_FILE = DATA / ".env"
+try:
+    VERSION = (RES / "VERSION").read_text(encoding="utf-8").strip()  # ban phat hanh, vd 2026.12.17.1
+except OSError:
+    VERSION = "0"
 YTDLP_ZIP = DATA / "yt-dlp-update.zip"  # ban yt-dlp moi hon ban dong goi (chi dung cho .exe)
 
 

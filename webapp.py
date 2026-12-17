@@ -16,7 +16,7 @@ from urllib.parse import parse_qs, quote, unquote, urlparse
 import bot
 import drive_upload
 import updater
-from paths import DATA, RES, read_env, set_env
+from paths import DATA, FROZEN, RES, read_env, set_env
 
 log = logging.getLogger("web")
 PORT = int(os.getenv("WEB_PORT", "4800"))
@@ -256,6 +256,7 @@ def state():
                      "denied": [d for d in bot.DENIED.values() if d["id"] not in bot.ALLOWED]},
         "settings": {"download_dir": str(bot.DOWNLOAD_DIR), "cookies_file": bot.COOKIES,
                      "ytdlp": ytdlp_version()},
+        "app": {"version": updater.app_version(), "frozen": FROZEN},
         "dir": str(OUT),
     }
 
@@ -473,6 +474,16 @@ class H(BaseHTTPRequestHandler):
                 if changed:
                     restart_soon()
                 return
+            if p == "/api/app/check":
+                return self._send(200, updater.check_app(force=bool(self._json().get("force"))))
+            if p == "/api/app/update":
+                try:
+                    latest = updater.install_app()
+                except Exception as e:
+                    log.warning("Cap nhat ung dung loi: %s", e)
+                    return self._send(400, {"error": str(e)[-300:]})
+                log.info("Da khoi chay bo cai ban %s", latest)
+                return self._send(200, {"ok": True, "latest": latest})
             if p == "/api/restart":
                 self._send(200, {"ok": True})
                 threading.Timer(1.0, lambda: os._exit(3)).start()  # run_bot.ps1 tu chay lai
